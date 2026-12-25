@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <title>실시간 번역 · AI 노트</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111b2e;
+      --elev: #19263f;
+      --border: rgba(168, 198, 240, 0.16);
+      --text: #f3f7ff;
+      --muted: #9eb3d1;
+      --accent: #38bdf8;
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --danger: #f43f5e;
+      --safe-t: env(safe-area-inset-top, 0px);
+      --safe-b: env(safe-area-inset-bottom, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Hiragino Sans", "PingFang SC", sans-serif;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding: calc(10px + var(--safe-t)) 14px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .rec-dot.on {
+      background: var(--danger);
+      box-shadow: 0 0 0 4px rgba(244, 63, 94, 0.22);
+    }
+
+    .title {
+      font-size: 15.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .timer {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      margin-left: 2px;
+    }
+
+    .head-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--elev);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Language bar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+      overflow-x: auto;
+    }
+
+    .langs {
+      display: flex;
+      gap: 5px;
+    }
+
+    .lang-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lang-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #062135;
+    }
+
+    .wake-badge {
+      font-size: 11px;
+      color: #86efac;
+      background: rgba(74, 222, 128, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      border-radius: 999px;
+      padding: 4px 9px;
+      white-space: nowrap;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+      flex-shrink: 0;
+    }
+
+    .tab {
+      flex: 1;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+    }
+
+    .tab.active {
+      color: var(--text);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Main content area */
+    .pane {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 14px;
+      display: none;
+    }
+
+    .pane.active { display: block; }
+
+    /* Live interim banner */
+    .live-box {
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      background: rgba(56, 189, 248, 0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      min-height: 54px;
+    }
+
+    .live-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+    }
+
+    .live-text {
+      font-size: 15.5px;
+      line-height: 1.45;
+      color: #eaf4ff;
+    }
+
+    /* Recorded entries */
+    .entry {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+    }
+
+    .entry-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .entry-orig {
+      font-size: 15px;
+      line-height: 1.48;
+      color: var(--text);
+    }
+
+    .entry-ko {
+      margin-top: 5px;
+      padding-top: 5px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #b7cff0;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.6;
+      padding: 36px 16px;
+    }
+
+    /* Summary card */
+    .summary-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      line-height: 1.62;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .btn-sec {
+      border: 1px solid var(--border);
+      background: var(--elev);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-pri {
+      border: 0;
+      background: #2563eb;
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* History item */
+    .hist-item {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hist-info { min-width: 0; }
+    .hist-title {
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .hist-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Bottom controls */
+    footer {
+      padding: 10px 14px calc(12px + var(--safe-b));
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .rec-btn {
+      flex: 1;
+      height: 48px;
+      border-radius: 999px;
+      border: 0;
+      background: #dc2626;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .rec-btn.recording {
+      background: #334155;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .sum-btn {
+      height: 48px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 0;
+      background: #2563eb;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Settings modal */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 18, 0.68);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 40;
+    }
+    .overlay.open { display: flex; }
+
+    .sheet {
+      width: 100%;
+      max-width: 520px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      padding: 18px 18px calc(22px + var(--safe-b));
+    }
+
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .sheet-head h2 { margin: 0; font-size: 16px; }
+
+    .field { margin-bottom: 13px; }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #d6e4fa;
+      margin-bottom: 5px;
+    }
+    .field input, .field select {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: var(--elev);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 5px;
+    }
+
+    .toast {
+      position: fixed;
+      top: calc(58px + var(--safe-t));
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(16, 26, 46, 0.96);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <span class="rec-dot" id="recDot"></span>
+        <span class="title">실시간 번역 · AI 노트</span>
+        <span class="timer" id="timer">00:00</span>
+      </div>
+      <div class="head-actions">
+        <button class="icon-btn" id="newBtn" title="새 노트">새로 쓰기</button>
+        <button class="icon-btn" id="settingsBtn">⚙️</button>
+      </div>
+    </header>
+
+    <div class="toolbar">
+      <div class="langs" role="tablist" aria-label="듣는 언어">
+        <button class="lang-btn active" data-lang="en-US">영어</button>
+        <button class="lang-btn" data-lang="ja-JP">일본어</button>
+        <button class="lang-btn" data-lang="zh-CN">중국어</button>
+        <button class="lang-btn" data-lang="ko-KR">한국어</button>
+      </div>
+      <div class="wake-badge" id="wakeBadge" style="display:none;">화면 켜짐 유지</div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="live">실시간 기록</button>
+      <button class="tab" data-tab="summary">AI 요약</button>
+      <button class="tab" data-tab="history">저장함</button>
+    </div>
+
+    <!-- Live transcript -->
+    <main class="pane active" id="pane-live">
+      <div class="live-box">
+        <div class="live-label" id="liveLabel">대기 중 · 아래 '기록 시작' 버튼을 눌러 주세요</div>
+        <div class="live-text" id="interimText"></div>
+      </div>
+      <div id="entries"></div>
+    </main>
+
+    <!-- AI Summary -->
+    <section class="pane" id="pane-summary">
+      <div class="action-row">
+        <button class="btn-pri" id="runSummaryBtn">✨ 지금 전체 요약하기</button>
+        <button class="btn-sec" id="copyAllBtn">📋 전체 복사</button>
+        <button class="btn-sec" id="downloadBtn">💾 .txt 저장</button>
+      </div>
+      <div class="summary-card" id="summaryOut">아직 요약이 없습니다. 회의를 기록한 뒤 '✨ 지금 전체 요약하기'를 눌러 주세요.</div>
+    </section>
+
+    <!-- Saved Notes -->
+    <section class="pane" id="pane-history">
+      <div id="historyList"></div>
+    </section>
+
+    <footer>
+      <button class="rec-btn" id="recBtn">● 기록 시작</button>
+      <button class="sum-btn" id="footerSumBtn">✨ 요약</button>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="overlay" id="settingsOverlay">
+    <div class="sheet">
+      <div class="sheet-head">
+        <h2>설정</h2>
+        <button class="icon-btn" id="closeSettings">닫기</button>
+      </div>
+
+      <div class="field">
+        <label for="apiKeyInput">Gemini API 키 (실시간 번역 · AI 요약용)</label>
+        <input id="apiKeyInput" type="password" placeholder="AIza... (무료 키 · 이 브라우저에만 저장)" />
+        <div class="hint">
+          Google AI Studio(<a href="https://aistudio.google.com/apikey" target="_blank" style="color:#7dd3fc;">aistudio.google.com/apikey</a>)에서 무료 발급한 키를 넣으면 외국어 문장이 <b>실시간 한국어 번역</b>되고, <b>핵심 요약·할 일 정리</b>까지 자동으로 됩니다.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="modelSelect">Gemini 모델</label>
+        <select id="modelSelect">
+          <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (무료 · 빠름 · 추천)</option>
+          <option value="gemini-3.6-flash">gemini-3.6-flash (무료 · 균형형)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash (무료 · 고품질)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="autoTransSelect">실시간 한국어 번역</label>
+        <select id="autoTransSelect">
+          <option value="on" selected>켜기 (외국어 문장마다 바로 한국어 번역)</option>
+          <option value="off">끄기 (원문 기록만 빠르게)</option>
+        </select>
+      </div>
+
+      <button class="btn-pri" id="saveSettingsBtn" style="width:100%;padding:12px;">저장하기</button>
+    </div>
+  </div>
+
+  <script>
+    const LANG_NAMES = {
+      'en-US': '영어',
+      'ja-JP': '일본어',
+      'zh-CN': '중국어',
+      'ko-KR': '한국어'
+    };
+
+    const LS_KEY = 'livenotes_gemini_key';
+    const LS_MODEL = 'livenotes_gemini_model';
+    const LS_TRANS = 'livenotes_auto_trans';
+    const LS_CURRENT = 'livenotes_current_session';
+    const LS_HISTORY = 'livenotes_history';
+
+    let apiKey = localStorage.getItem(LS_KEY) || '';
+    let model = localStorage.getItem(LS_MODEL) || 'gemini-3.5-flash-lite';
+    let autoTrans = localStorage.getItem(LS_TRANS) !== 'off';
+    let lang = 'en-US';
+
+    let recording = false;
+    let recognition = null;
+    let wakeLock = null;
+    let elapsedSec = 0;
+    let timerId = null;
+
+    let currentSession = loadCurrentSession();
+
+    const recDot = document.getElementById('recDot');
+    const recBtn = document.getElementById('recBtn');
+    const timerEl = document.getElementById('timer');
+    const liveLabel = document.getElementById('liveLabel');
+    const interimText = document.getElementById('interimText');
+    const entriesEl = document.getElementById('entries');
+    const summaryOut = document.getElementById('summaryOut');
+    const historyList = document.getElementById('historyList');
+    const wakeBadge = document.getElementById('wakeBadge');
+    const toastEl = document.getElementById('toast');
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    function nowTimeStr() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+    }
+
+    function nowTitleStr() {
+      const d = new Date();
+      return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} (${LANG_NAMES[lang]})`;
+    }
+
+    function formatMMSS(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function loadCurrentSession() {
+      try {
+        const s = JSON.parse(localStorage.getItem(LS_CURRENT) || 'null');
+        if (s && Array.isArray(s.entries)) return s;
+      } catch (_) {}
+      return { id: String(Date.now()), title: '', lang: 'en-US', entries: [], summary: '' };
+    }
+
+    function saveCurrentSession() {
+      localStorage.setItem(LS_CURRENT, JSON.stringify(currentSession));
+    }
+
+    function renderEntries() {
+      if (!currentSession.entries.length) {
+        entriesEl.innerHTML = `<div class="empty">아직 기록된 문장이 없어요.<br/><b>크롬에서 화면을 켜 둔 채</b> 아래 <b>● 기록 시작</b>을 눌러 주세요.<br/>외국어를 들으면 원문과 한국어 번역이 실시간으로 쌓입니다.</div>`;
+        return;
+      }
+      entriesEl.innerHTML = '';
+      currentSession.entries.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'entry';
+        card.innerHTML = `<div class="entry-meta"><span>${item.time} · ${LANG_NAMES[item.lang] || ''}</span></div><div class="entry-orig"></div>`;
+        card.querySelector('.entry-orig').textContent = item.orig;
+        if (item.ko) {
+          const koDiv = document.createElement('div');
+          koDiv.className = 'entry-ko';
+          koDiv.textContent = item.ko;
+          card.appendChild(koDiv);
+        }
+        entriesEl.appendChild(card);
+      });
+      const pane = document.getElementById('pane-live');
+      pane.scrollTop = pane.scrollHeight;
+    }
+
+    function renderSummary() {
+      summaryOut.textContent = currentSession.summary || "아직 요약이 없습니다. 회의를 기록한 뒤 '✨ 지금 전체 요약하기'를 눌러 주세요.";
+    }
+
+    function readHistory() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(LS_HISTORY) || '[]');
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) { return []; }
+    }
+
+    function archiveCurrentSession() {
+      if (!currentSession.entries.length) return;
+      if (!currentSession.title) currentSession.title = nowTitleStr();
+      const hist = readHistory().filter(h => h.id !== currentSession.id);
+      hist.unshift(currentSession);
+      localStorage.setItem(LS_HISTORY, JSON.stringify(hist.slice(0, 30)));
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const hist = readHistory();
+      if (!hist.length) {
+        historyList.innerHTML = `<div class="empty">저장된 지난 기록이 없습니다.<br/>기록을 마치고 '새로 쓰기'를 누르면 이곳에 자동 보관됩니다.</div>`;
+        return;
+      }
+      historyList.innerHTML = '';
+      hist.forEach(h => {
+        const row = document.createElement('div');
+        row.className = 'hist-item';
+        const info = document.createElement('div');
+        info.className = 'hist-info';
+        info.innerHTML = `<div class="hist-title"></div><div class="hist-sub">${h.entries.length}개 문장 ${h.summary ? '· 요약 있음' : ''}</div>`;
+        info.querySelector('.hist-title').textContent = h.title || '기록 노트';
+        const btns = document.createElement('div');
+        btns.style.display = 'flex';
+        btns.style.gap = '6px';
+        const openB = document.createElement('button');
+        openB.className = 'btn-sec';
+        openB.textContent = '열기';
+        openB.onclick = () => {
+          archiveCurrentSession();
+          currentSession = h;
+          saveCurrentSession();
+          renderEntries();
+          renderSummary();
+          switchTab('live');
+          showToast('노트를 불러왔어요');
+        };
+        const delB = document.createElement('button');
+        delB.className = 'btn-sec';
+        delB.textContent = '삭제';
+        delB.onclick = () => {
+          const next = readHistory().filter(x => x.id !== h.id);
+          localStorage.setItem(LS_HISTORY, JSON.stringify(next));
+          renderHistory();
+        };
+        btns.appendChild(openB);
+        btns.appendChild(delB);
+        row.appendChild(info);
+        row.appendChild(btns);
+        historyList.appendChild(row);
+      });
+    }
+
+    async function callGeminiText(prompt) {
+      if (!apiKey.trim()) throw new Error('NO_KEY');
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.2 }
+        })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+    }
+
+    async function translateEntry(entry) {
+      if (!autoTrans || entry.lang === 'ko-KR' || !apiKey.trim()) return;
+      try {
+        const ko = await callGeminiText(`Translate the following spoken sentence into natural Korean only. Do not add notes or quotes:\n${entry.orig}`);
+        if (ko) {
+          entry.ko = ko;
+          saveCurrentSession();
+          renderEntries();
+        }
+      } catch (_) {}
+    }
+
+    async function runSummary() {
+      if (!currentSession.entries.length) {
+        showToast('요약할 기록이 아직 없어요');
+        return;
+      }
+      switchTab('summary');
+      if (!apiKey.trim()) {
+        summaryOut.textContent = '⚙️ 설정에서 무료 Gemini API 키를 입력하면 AI 요약·액션 아이템 정리를 바로 쓸 수 있어요.';
+        return;
+      }
+      summaryOut.textContent = '✨ 전체 내용을 분석하고 요약하는 중입니다…';
+      const transcript = currentSession.entries.map(e => `[${e.time}] ${e.orig}${e.ko ? `\n(번역) ${e.ko}` : ''}`).join('\n');
+      const prompt = `다음은 실시간으로 기록한 회의/수업 음성 전사본입니다. 아래 형식에 맞춰 깔끔한 한국어로 정리해 주세요:
+
+1. 한 줄 핵심 요약
+2. 주요 논의 내용 (불릿 3~6개)
+3. 결정 사항 및 확인된 숫자/일정
+4. 할 일 (Action Items)
+5. 기억할 핵심 외국어 표현 3개 (원어 + 뜻)
+
+[전사본]
+${transcript}`;
+      try {
+        const text = await callGeminiText(prompt);
+        currentSession.summary = text || '요약 결과가 비어 있습니다.';
+        saveCurrentSession();
+        archiveCurrentSession();
+        renderSummary();
+        showToast('AI 요약 완료!');
+      } catch (err) {
+        summaryOut.textContent = `요약 중 오류가 발생했어요 (${err.message}). API 키나 모델을 확인해 주세요.`;
+      }
+    }
+
+    function buildExportText() {
+      const head = `=== ${currentSession.title || nowTitleStr()} ===\n`;
+      const sum = currentSession.summary ? `\n[AI 요약]\n${currentSession.summary}\n` : '';
+      const body = currentSession.entries.map(e => `[${e.time}] ${e.orig}${e.ko ? `\n  → ${e.ko}` : ''}`).join('\n\n');
+      return `${head}${sum}\n[전체 기록]\n${body}\n`;
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeBadge.style.display = 'inline-block';
+          wakeLock.addEventListener('release', () => { wakeBadge.style.display = 'none'; });
+        }
+      } catch (_) {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        try { wakeLock.release(); } catch (_) {}
+        wakeLock = null;
+      }
+      wakeBadge.style.display = 'none';
+    }
+
+    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function startRecognitionLoop() {
+      if (!recording || !SpeechRec) return;
+      recognition = new SpeechRec();
+      recognition.lang = lang;
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      recognition.onresult = (e) => {
+        let interim = '';
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const t = e.results[i][0].transcript.trim();
+          if (e.results[i].isFinal && t) {
+            const entry = { time: nowTimeStr(), lang, orig: t, ko: '' };
+            currentSession.entries.push(entry);
+            if (!currentSession.title) currentSession.title = nowTitleStr();
+            saveCurrentSession();
+            renderEntries();
+            translateEntry(entry);
+          } else {
+            interim += t + ' ';
+          }
+        }
+        interimText.textContent = interim.trim();
+      };
+
+      recognition.onerror = (e) => {
+        if (e.error === 'not-allowed') {
+          showToast('마이크 권한을 허용해 주세요');
+          stopRecording();
+        }
+      };
+
+      recognition.onend = () => {
+        // Automatically restart so silence never silently kills long meetings!
+        if (recording) {
+          setTimeout(() => {
+            if (recording) startRecognitionLoop();
+          }, 250);
+        }
+      };
+
+      try { recognition.start(); } catch (_) {}
+    }
+
+    function startRecording() {
+      if (!SpeechRec) {
+        showToast('크롬(Chrome) 브라우저에서 열어 주세요');
+        return;
+      }
+      recording = true;
+      recDot.classList.add('on');
+      recBtn.classList.add('recording');
+      recBtn.textContent = '■ 기록 중지';
+      liveLabel.textContent = `● ${LANG_NAMES[lang]} 실시간 듣는 중… (자동 한국어 번역 ${autoTrans && apiKey ? 'ON' : 'OFF'})`;
+      requestWakeLock();
+      timerId = setInterval(() => {
+        elapsedSec++;
+        timerEl.textContent = formatMMSS(elapsedSec);
+      }, 1000);
+      startRecognitionLoop();
+    }
+
+    function stopRecording() {
+      recording = false;
+      clearInterval(timerId);
+      timerId = null;
+      if (recognition) {
+        try { recognition.stop(); } catch (_) {}
+        recognition = null;
+      }
+      interimText.textContent = '';
+      recDot.classList.remove('on');
+      recBtn.classList.remove('recording');
+      recBtn.textContent = '● 기록 시작';
+      liveLabel.textContent = '일시 정지됨 · 이어서 기록하거나 요약을 눌러 주세요';
+      releaseWakeLock();
+      archiveCurrentSession();
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+      document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === `pane-${name}`));
+    }
+
+    // Bindings
+    recBtn.addEventListener('click', () => { if (recording) stopRecording(); else startRecording(); });
+    document.getElementById('footerSumBtn').addEventListener('click', runSummary);
+    document.getElementById('runSummaryBtn').addEventListener('click', runSummary);
+
+    document.getElementById('copyAllBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(buildExportText());
+        showToast('전체 내용 복사 완료!');
+      } catch (_) {
+        showToast('복사 실패 — .txt 저장을 이용해 주세요');
+      }
+    });
+
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      const blob = new Blob([buildExportText()], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `live-note-${new Date().toISOString().slice(0, 10)}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('newBtn').addEventListener('click', () => {
+      if (recording) stopRecording();
+      archiveCurrentSession();
+      currentSession = { id: String(Date.now()), title: '', lang, entries: [], summary: '' };
+      elapsedSec = 0;
+      timerEl.textContent = '00:00';
+      saveCurrentSession();
+      renderEntries();
+      renderSummary();
+      switchTab('live');
+      showToast('새 노트를 열었어요');
+    });
+
+    document.querySelectorAll('.lang-btn').forEach(b => {
+      b.addEventListener('click', () => {
+        lang = b.dataset.lang;
+        document.querySelectorAll('.lang-btn').forEach(x => x.classList.toggle('active', x.dataset.lang === lang));
+        if (recording) {
+          try { recognition.stop(); } catch (_) {}
+          liveLabel.textContent = `● ${LANG_NAMES[lang]} 실시간 듣는 중…`;
+        }
+        showToast(`${LANG_NAMES[lang]} 인식으로 전환했어요`);
+      });
+    });
+
+    document.querySelectorAll('.tab').forEach(t => {
+      t.addEventListener('click', () => switchTab(t.dataset.tab));
+    });
+
+    // Settings
+    const settingsOverlay = document.getElementById('settingsOverlay');
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      document.getElementById('apiKeyInput').value = apiKey;
+      document.getElementById('modelSelect').value = model;
+      document.getElementById('autoTransSelect').value = autoTrans ? 'on' : 'off';
+      settingsOverlay.classList.add('open');
+    });
+    document.getElementById('closeSettings').addEventListener('click', () => settingsOverlay.classList.remove('open'));
+    settingsOverlay.addEventListener('click', (e) => { if (e.target === settingsOverlay) settingsOverlay.classList.remove('open'); });
+    document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+      apiKey = document.getElementById('apiKeyInput').value.trim();
+      model = document.getElementById('modelSelect').value;
+      autoTrans = document.getElementById('autoTransSelect').value === 'on';
+      localStorage.setItem(LS_KEY, apiKey);
+      localStorage.setItem(LS_MODEL, model);
+      localStorage.setItem(LS_TRANS, autoTrans ? 'on' : 'off');
+      settingsOverlay.classList.remove('open');
+      showToast(apiKey ? '저장 완료 · 실시간 번역·요약 준비됨!' : '설정 저장 완료');
+    });
+
+    renderEntries();
+    renderSummary();
+    renderHistory();
+  </script>
+</body>
+</html>
