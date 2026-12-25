@@ -548,10 +548,12 @@
     const LS_CURRENT = 'livenotes_current_session';
     const LS_HISTORY = 'livenotes_history';
 
-    let apiKey = localStorage.getItem(LS_KEY) || '';
-    let model = localStorage.getItem(LS_MODEL) || 'gemini-3.5-flash-lite';
+    // Share Gemini API key saved on /silver/ (same origin myhoon76-svg.github.io!)
+    let apiKey = localStorage.getItem(LS_KEY) || localStorage.getItem('nadia_gemini_key') || localStorage.getItem('nadia_api_key') || '';
+    let model = localStorage.getItem(LS_MODEL) || localStorage.getItem('nadia_gemini_model') || 'gemini-3.5-flash-lite';
     let autoTrans = localStorage.getItem(LS_TRANS) !== 'off';
     let lang = 'en-US';
+    const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
 
     let recording = false;
     let recognition = null;
@@ -696,31 +698,57 @@
     }
 
     async function callGeminiText(prompt) {
-      if (!apiKey.trim()) throw new Error('NO_KEY');
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.2 }
-        })
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      return (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+      if (!apiKey.trim()) throw new Error('Gemini API 키가 비어 있어요 (⚙️ 설정에서 입력)');
+      const tryModels = [model, ...FALLBACK_MODELS.filter(m => m !== model)];
+      let lastErr = '';
+      for (const m of tryModels) {
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ role: 'user', parts: [{ text: prompt }] }],
+              generationConfig: { temperature: 0.2 }
+            })
+          });
+          if (!res.ok) {
+            lastErr = `${m} HTTP ${res.status}`;
+            continue;
+          }
+          const data = await res.json();
+          const text = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+          if (text) {
+            if (m !== model) {
+              model = m;
+              localStorage.setItem(LS_MODEL, model);
+            }
+            return text;
+          }
+        } catch (err) {
+          lastErr = err.message;
+        }
+      }
+      throw new Error(lastErr || '응답 없음');
     }
 
     async function translateEntry(entry) {
-      if (!autoTrans || entry.lang === 'ko-KR' || !apiKey.trim()) return;
+      if (!autoTrans || entry.lang === 'ko-KR') return;
+      if (!apiKey.trim()) {
+        entry.ko = '⚠️ ⚙️ 설정에서 Gemini API 키를 넣으면 한국어 번역이 켜집니다';
+        renderEntries();
+        return;
+      }
+      entry.ko = '번역 중…';
+      renderEntries();
       try {
         const ko = await callGeminiText(`Translate the following spoken sentence into natural Korean only. Do not add notes or quotes:\n${entry.orig}`);
-        if (ko) {
-          entry.ko = ko;
-          saveCurrentSession();
-          renderEntries();
-        }
-      } catch (_) {}
+        entry.ko = ko || '';
+      } catch (err) {
+        entry.ko = `⚠️ 번역 실패: ${err.message}`;
+      }
+      saveCurrentSession();
+      renderEntries();
     }
 
     async function runSummary() {
@@ -786,15 +814,25 @@ ${transcript}`;
 
     function startRecognitionLoop() {
       if (!recording || !SpeechRec) return;
+      if (recognition) {
+        try { recognition.onend = null; recognition.stop(); } catch (_) {}
+        recognition = null;
+      }
       recognition = new SpeechRec();
       recognition.lang = lang;
-      recognition.continuous = true;
+      // continuous=false + fast auto-restart is far more reliable on Android Chrome!
+      recognition.continuous = false;
       recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+
+      recognition.onstart = () => {
+        liveLabel.textContent = `● ${LANG_NAMES[lang]} 듣는 중… (번역 ${autoTrans && apiKey.trim() ? 'ON' : 'OFF · 키 필요'})`;
+      };
 
       recognition.onresult = (e) => {
         let interim = '';
         for (let i = e.resultIndex; i < e.results.length; i++) {
-          const t = e.results[i][0].transcript.trim();
+          const t = (e.results[i][0]?.transcript || '').trim();
           if (e.results[i].isFinal && t) {
             const entry = { time: nowTimeStr(), lang, orig: t, ko: '' };
             currentSession.entries.push(entry);
@@ -810,34 +848,58 @@ ${transcript}`;
       };
 
       recognition.onerror = (e) => {
-        if (e.error === 'not-allowed') {
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          liveLabel.textContent = '⚠️ 마이크 권한이 차단됨 — 주소창 왼쪽 자물쇠에서 마이크 허용해 주세요';
           showToast('마이크 권한을 허용해 주세요');
           stopRecording();
+        } else if (e.error === 'no-speech') {
+          // Normal silence; onend will restart cleanly
+        } else if (e.error === 'network') {
+          liveLabel.textContent = '⚠️ 음성인식 네트워크 오류 — 자동 재연결 중…';
+        } else if (e.error === 'audio-capture') {
+          liveLabel.textContent = '⚠️ 마이크를 찾을 수 없어요 (다른 앱이 마이크 사용 중인지 확인)';
+        } else {
+          liveLabel.textContent = `⚠️ 음성인식 오류: ${e.error}`;
         }
       };
 
       recognition.onend = () => {
-        // Automatically restart so silence never silently kills long meetings!
         if (recording) {
           setTimeout(() => {
             if (recording) startRecognitionLoop();
-          }, 250);
+          }, 150);
         }
       };
 
-      try { recognition.start(); } catch (_) {}
+      try {
+        recognition.start();
+      } catch (err) {
+        liveLabel.textContent = `⚠️ 시작 오류: ${err.message}`;
+      }
     }
 
-    function startRecording() {
+    async function startRecording() {
       if (!SpeechRec) {
+        liveLabel.textContent = '⚠️ 이 브라우저는 음성 인식을 지원하지 않아요 — Chrome(크롬)에서 열어 주세요';
         showToast('크롬(Chrome) 브라우저에서 열어 주세요');
         return;
+      }
+      // Explicitly request mic permission first on Android Chrome
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+          s.getTracks().forEach(t => t.stop());
+        } catch (err) {
+          liveLabel.textContent = `⚠️ 마이크 권한이 필요해요 (${err.name}). 주소창 왼쪽 설정에서 마이크를 허용해 주세요.`;
+          showToast('마이크 권한을 허용해 주세요');
+          return;
+        }
       }
       recording = true;
       recDot.classList.add('on');
       recBtn.classList.add('recording');
       recBtn.textContent = '■ 기록 중지';
-      liveLabel.textContent = `● ${LANG_NAMES[lang]} 실시간 듣는 중… (자동 한국어 번역 ${autoTrans && apiKey ? 'ON' : 'OFF'})`;
+      liveLabel.textContent = `● ${LANG_NAMES[lang]} 연결 중… (번역 ${autoTrans && apiKey.trim() ? 'ON' : 'OFF · 키 필요'})`;
       requestWakeLock();
       timerId = setInterval(() => {
         elapsedSec++;
