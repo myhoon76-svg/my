@@ -423,6 +423,36 @@
       color: #e0f2fe;
     }
 
+    /* v1.4 live toolbar: language chips + 전체 재번역 action */
+    .live-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .live-toolbar .live-filter { margin-bottom: 0; }
+
+    .live-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .retranslate-status {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .retranslate-status:empty { display: none; }
+
+    #retranslateBtn[disabled] { opacity: 0.55; cursor: default; }
+
     /* Recorded entries */
     .entry {
       background: var(--panel);
@@ -794,7 +824,7 @@
       <div class="brand">
         <span class="rec-dot" id="recDot"></span>
         <span class="title">실시간 번역 · AI 노트</span>
-        <span class="ver">v1.3</span>
+        <span class="ver">v1.4</span>
         <span class="timer" id="timer">00:00</span>
       </div>
       <div class="head-actions">
@@ -852,7 +882,13 @@
           </div>
         </div>
       </div>
-      <div class="live-filter" id="liveFilterBar" style="display:none;"></div>
+      <div class="live-toolbar" id="liveToolbar" style="display:none;">
+        <div class="live-filter" id="liveFilterBar" style="display:none;"></div>
+        <div class="live-actions" id="liveActions" style="display:none;">
+          <span class="retranslate-status" id="retranslateStatus"></span>
+          <button class="mini-btn primary" id="retranslateBtn" title="모든 문장을 전체 대화 맥락에 맞춰 자연스럽게 다시 번역">✨ 전체 재번역</button>
+        </div>
+      </div>
       <div id="entries"></div>
     </main>
 
@@ -910,10 +946,13 @@
       <div class="field">
         <label for="modelSelect">Gemini 모델</label>
         <select id="modelSelect">
-          <option value="gemini-3.5-flash-lite" selected>gemini-3.5-flash-lite (무료 · 빠름 · 추천)</option>
-          <option value="gemini-3.6-flash">gemini-3.6-flash (무료 · 균형형)</option>
-          <option value="gemini-3.8-flash">gemini-3.8-flash (무료 · 고품질)</option>
+          <option value="gemini-3.8-flash" selected>gemini-3.8-flash (기본 · 고정밀 추천)</option>
+          <option value="gemini-3.6-flash">gemini-3.6-flash (균형형)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (초고속 · 정확도 낮음)</option>
         </select>
+        <div class="hint">
+          원문 받아쓰기(ASR)는 선택한 모델로, 번역은 더 빠른 <b>gemini-3.6-flash</b>로 처리해요. <b>gemini-3.8-flash</b>가 원문 정확도가 가장 높아요.
+        </div>
       </div>
 
       <div class="field">
@@ -927,17 +966,25 @@
       <div class="field">
         <label for="chunkModeSelect">문장 끊기 감도 (🌐 자동 감지 녹음)</label>
         <select id="chunkModeSelect">
-          <option value="fast">빠른 반응 (최대 4.5초 · 0.6초 무음 시 전송)</option>
-          <option value="balanced" selected>균형 (최대 7초 · 0.75초 무음 시 전송)</option>
-          <option value="long">긴 문장·발표 (최대 10초 · 0.9초 무음 시 전송)</option>
+          <option value="fast">빠른 반응 (최대 5초 · 0.85초 무음 시 전송)</option>
+          <option value="balanced" selected>균형 (최대 8초 · 1.15초 무음 시 전송)</option>
+          <option value="long">긴 문장·발표 (최대 12초 · 1.5초 무음 시 전송)</option>
         </select>
         <div class="hint">
-          말이 멈추면 그 앞부분까지만 잘라 바로 번역해요. 소음이 많은 곳에서는 <b>긴 문장·발표</b>가 안정적이고, 말이 빠른 대화는 <b>빠른 반응</b>이 좋아요. 무음 구간은 AI에 보내지 않아 무료 한도도 아껴요.
+          숨 쉬는 짧은 멈춤으로는 문장이 잘리지 않게 여유 있게 기다렸다가, 말이 멈추면 앞부분까지만 잘라 바로 번역해요. 소음이 많은 곳에서는 <b>긴 문장·발표</b>가 안정적이고, 말이 빠른 대화는 <b>빠른 반응</b>이 좋아요. 무음 구간은 AI에 보내지 않아 무료 한도도 아껴요.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="glossaryInput">용어 · 이름 힌트 (선택)</label>
+        <input id="glossaryInput" type="text" placeholder="예: 삼성중공업, MMHE, LNG선, 선체청소, 한명훈" autocomplete="off" />
+        <div class="hint">
+          회의에서 자주 나오는 회사명·이름·약어·전문용어를 쉼표로 적어 두면 원문 받아쓰기(ASR)와 번역이 이 표현을 정확히 알아들어요. 이 브라우저에만 저장됩니다.
         </div>
       </div>
 
       <button class="btn-pri" id="saveSettingsBtn" style="width:100%;padding:12px;">저장하기</button>
-      <div class="hint" style="text-align:center;margin-top:10px;">실시간 번역 · AI 노트 v1.3</div>
+      <div class="hint" style="text-align:center;margin-top:10px;">실시간 번역 · AI 노트 v1.4</div>
     </div>
   </div>
 
@@ -963,17 +1010,21 @@
     const MIN_BLOB_BYTES = 2048;
     const ALL_FILTER = '전체';
 
-    // v1.3 smart silence-based segmentation (VAD) presets — keyed by localStorage livenotes_chunk_mode
+    // v1.4 gentle silence-based segmentation (VAD) presets — keyed by localStorage livenotes_chunk_mode
+    // Wider pause windows so mid-sentence breaths do NOT chop phrases.
     const CHUNK_MODES = {
-      fast:     { maxChunkMs: 4500,  pauseMs: 600, label: '빠른 반응 (최대 4.5초 · 0.6초 무음 시 전송)' },
-      balanced: { maxChunkMs: 7000,  pauseMs: 750, label: '균형 (최대 7초 · 0.75초 무음 시 전송)' },
-      long:     { maxChunkMs: 10000, pauseMs: 900, label: '긴 문장·발표 (최대 10초 · 0.9초 무음 시 전송)' }
+      fast:     { maxMs: 5000,  pauseMs: 850,  minMs: 1800, label: '빠른 반응 (최대 5초 · 0.85초 무음 시 전송)' },
+      balanced: { maxMs: 8000,  pauseMs: 1150, minMs: 2200, label: '균형 (최대 8초 · 1.15초 무음 시 전송)' },
+      long:     { maxMs: 12000, pauseMs: 1500, minMs: 2500, label: '긴 문장·발표 (최대 12초 · 1.5초 무음 시 전송)' }
     };
     const VAD_TICK_MS = 80;
     const MIN_SPEECH_MS = 160;
-    const MIN_SEGMENT_MS = 1600;
     const CALIBRATE_MS = 400;
-    const IN_FLIGHT_LIMIT = 2;
+    const AUDIO_BITS_PER_SECOND = 64000;   // v1.4: crisper Korean 받침 / English consonants (was 32000)
+    const IN_FLIGHT_LIMIT = 3;             // v1.4: 3 parallel audio ASR calls (was 2)
+    const MAX_AUTO_QUEUE = 12;             // v1.4: pending queue cap (was 6/8)
+    const STEP2_LIMIT = 3;                 // v1.4: parallel Step-2 translation calls
+    const TRANSIENT_RETRY_MS = 1200;       // v1.4: retry a transient 429/5xx once after ~1.2s
     const METER_FULL_SCALE = 0.18;
     const SPEECH_MIN_THRESH = 0.022;
     const SPEECH_MAX_THRESH = 0.12;
@@ -986,14 +1037,38 @@
     const LS_HISTORY = 'livenotes_history';
     const LS_VIEW = 'livenotes_view_lang';
     const LS_CHUNK_MODE = 'livenotes_chunk_mode';
+    const LS_GLOSSARY = 'livenotes_glossary';           // v1.4: 용어·이름 힌트
+    const LS_V14_MIGRATED = 'livenotes_v14_migrated';   // v1.4: one-time default-model upgrade flag
+
+    // v1.4: default model = highest-accuracy ASR model; Step-2 translation prefers the faster balanced model
+    const DEFAULT_MODEL = 'gemini-3.8-flash';
+    const FALLBACK_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+    const TEXT_TRANSLATE_CHAIN = ['gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
 
     // Share Gemini API key saved on /silver/ (same origin myhoon76-svg.github.io!)
     let apiKey = localStorage.getItem(LS_KEY) || localStorage.getItem('nadia_gemini_key') || localStorage.getItem('nadia_api_key') || '';
-    let model = localStorage.getItem(LS_MODEL) || localStorage.getItem('nadia_gemini_model') || 'gemini-3.5-flash-lite';
+    // v1.4: default model → gemini-3.8-flash. Existing phones that still hold the v1.3 auto-default
+    // (gemini-3.5-flash-lite) are upgraded exactly once via the livenotes_v14_migrated flag.
+    let model = (function initV14Model() {
+      let saved = '';
+      try { saved = localStorage.getItem(LS_MODEL) || localStorage.getItem('nadia_gemini_model') || ''; } catch (_) {}
+      let m = saved || DEFAULT_MODEL;
+      try {
+        if (!localStorage.getItem(LS_V14_MIGRATED)) {
+          if (!saved || saved === 'gemini-3.5-flash-lite') m = DEFAULT_MODEL;
+          localStorage.setItem(LS_V14_MIGRATED, '1');
+          localStorage.setItem(LS_MODEL, m);
+        }
+      } catch (_) {}
+      return m;
+    })();
     let autoTrans = localStorage.getItem(LS_TRANS) !== 'off';
     const savedChunkMode = localStorage.getItem(LS_CHUNK_MODE);
     let chunkMode = (savedChunkMode && Object.prototype.hasOwnProperty.call(CHUNK_MODES, savedChunkMode)) ? savedChunkMode : 'balanced';
-    const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+    let glossary = '';
+    try { glossary = localStorage.getItem(LS_GLOSSARY) || ''; } catch (_) {}
+    let retranslating = false;
+    let retranslateStatusText = '';
 
     // Input mode: 'auto' (every language, Gemini audio) or a manual SpeechRecognition locale
     let mode = 'auto';
@@ -1023,13 +1098,15 @@
     let calibStartAt = 0;
     let lastLevel = 0;
     let micSpeechNow = false;
-    // Ordered, concurrent (max 2 in flight) transcription jobs
+    // Ordered, concurrent (max 3 in flight) transcription jobs + detached Step-2 translation queue
     const autoQueue = [];
     const settledResults = new Map();
     let activeJobs = 0;
     let jobSeqCounter = 0;
     let commitCursor = 1;
     let orderEpoch = 1;
+    const step2Queue = [];
+    let activeSteps2 = 0;
     let autoLastError = '';
     let autoErrorToastAt = 0;
 
@@ -1285,8 +1362,30 @@
       return card;
     }
 
+    function renderLiveTools() {
+      const all = currentSession.entries || [];
+      const filterVisible = liveFilterBar.style.display !== 'none';
+      const hasEntries = all.length > 0;
+      const toolbar = document.getElementById('liveToolbar');
+      const actions = document.getElementById('liveActions');
+      if (toolbar) toolbar.style.display = (filterVisible || hasEntries) ? '' : 'none';
+      if (actions) actions.style.display = hasEntries ? '' : 'none';
+      updateRetranslateUI();
+    }
+
+    function updateRetranslateUI() {
+      const btn = document.getElementById('retranslateBtn');
+      const st = document.getElementById('retranslateStatus');
+      if (btn) {
+        btn.disabled = retranslating;
+        btn.textContent = retranslating ? '✨ 재번역 중…' : '✨ 전체 재번역';
+      }
+      if (st) st.textContent = retranslating ? (retranslateStatusText || '') : '';
+    }
+
     function renderEntries() {
       renderLiveFilter();
+      renderLiveTools();
       const all = currentSession.entries || [];
       if (!all.length) {
         entriesEl.innerHTML = `<div class="empty">아직 기록된 문장이 없어요.<br/><b>🌐 자동 감지</b>(기본)는 모든 언어를 알아듣고 <b>한국어·영어</b>로 번역해요.<br/>아래 <b>● 기록 시작</b>을 눌러 주세요.</div>`;
@@ -1303,7 +1402,7 @@
       }
       list.forEach(item => entriesEl.appendChild(buildEntryCard(item)));
       const pane = document.getElementById('pane-live');
-      if (pane.classList.contains('active')) pane.scrollTop = pane.scrollHeight;
+      if (pane.classList.contains('active') && !retranslating) pane.scrollTop = pane.scrollHeight;
     }
 
     // ------------------------------------------------------------------
@@ -1499,6 +1598,7 @@
     }
 
     function openHistorySession(h) {
+      if (retranslating) { showToast('✨ 전체 재번역이 끝난 뒤에 노트를 열어 주세요'); return; }
       if (recording) stopRecording();
       if (currentSession.id !== h.id) archiveCurrentSession();
       const fresh = readHistory().find(x => x.id === h.id);
@@ -1531,95 +1631,196 @@
     }
 
     // ------------------------------------------------------------------
-    // Gemini calls
+    // Gemini calls (v1.4: temperature/chain options + one transient 429/5xx retry)
     // ------------------------------------------------------------------
-    async function callGeminiText(prompt) {
+    function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
+    function isTransientStatus(status) { return status === 429 || status >= 500; }
+
+    async function callGeminiText(prompt, opts) {
       if (!apiKey.trim()) throw new Error('Gemini API 키가 비어 있어요 (⚙️ 설정에서 입력)');
-      const tryModels = [model].concat(FALLBACK_MODELS.filter(m => m !== model));
+      const o = opts || {};
+      const temperature = typeof o.temperature === 'number' ? o.temperature : 0.2;
+      const adopt = o.adopt !== false;
+      const tryModels = (Array.isArray(o.models) && o.models.length)
+        ? o.models.slice()
+        : [model].concat(FALLBACK_MODELS.filter(m => m !== model));
       let lastErr = '';
       for (const m of tryModels) {
-        const ctrl = new AbortController();
-        const tm = setTimeout(() => ctrl.abort(), 60000);
-        try {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: ctrl.signal,
-            body: JSON.stringify({
-              contents: [{ role: 'user', parts: [{ text: prompt }] }],
-              generationConfig: { temperature: 0.2 }
-            })
-          });
-          if (!res.ok) { lastErr = `${m} HTTP ${res.status}`; continue; }
-          const data = await res.json();
-          const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
-            .map(p => p.text || '').join('').trim();
-          if (text) {
-            if (m !== model) {
-              model = m;
-              try { localStorage.setItem(LS_MODEL, model); } catch (_) {}
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const ctrl = new AbortController();
+          const tm = setTimeout(() => ctrl.abort(), 60000);
+          let retryTransient = false;
+          try {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: ctrl.signal,
+              body: JSON.stringify({
+                contents: [{ role: 'user', parts: [{ text: prompt }] }],
+                generationConfig: { temperature: temperature }
+              })
+            });
+            if (!res.ok) {
+              lastErr = `${m} HTTP ${res.status}`;
+              if (isTransientStatus(res.status) && attempt === 0) retryTransient = true;
+              else break;   // this model gave up → try the next fallback model
+            } else {
+              const data = await res.json();
+              const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
+                .map(p => p.text || '').join('').trim();
+              if (text) {
+                if (adopt && m !== model) {
+                  model = m;
+                  try { localStorage.setItem(LS_MODEL, model); } catch (_) {}
+                }
+                return text;
+              }
+              lastErr = `${m} 빈 응답`;
+              break;
             }
-            return text;
+          } catch (err) {
+            lastErr = (err && err.name === 'AbortError') ? `${m} 시간 초과` : ((err && err.message) || String(err));
+            break;
+          } finally {
+            clearTimeout(tm);
           }
-          lastErr = `${m} 빈 응답`;
-        } catch (err) {
-          lastErr = (err && err.name === 'AbortError') ? `${m} 시간 초과` : ((err && err.message) || String(err));
-        } finally {
-          clearTimeout(tm);
+          if (retryTransient) await sleep(TRANSIENT_RETRY_MS);
         }
       }
       throw new Error(lastErr || '응답 없음');
     }
 
-    async function callGeminiAudio(base64, mimeType, prompt) {
+    async function callGeminiAudio(base64, mimeType, prompt, opts) {
       if (!apiKey.trim()) throw new Error('Gemini API 키가 비어 있어요 (⚙️ 설정에서 입력)');
+      const o = opts || {};
+      const temperature = typeof o.temperature === 'number' ? o.temperature : 0;
       const tryModels = [model].concat(FALLBACK_MODELS.filter(m => m !== model));
       let lastErr = '';
       for (const m of tryModels) {
-        const ctrl = new AbortController();
-        const tm = setTimeout(() => ctrl.abort(), 45000);
-        try {
-          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
-          const res = await fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            signal: ctrl.signal,
-            body: JSON.stringify({
-              contents: [{
-                role: 'user',
-                parts: [
-                  { inlineData: { mimeType: mimeType, data: base64 } },
-                  { text: prompt }
-                ]
-              }],
-              generationConfig: { temperature: 0.1 }
-            })
-          });
-          if (!res.ok) {
-            let detail = '';
-            try { const j = await res.json(); detail = (j && j.error && j.error.message) || ''; } catch (_) {}
-            lastErr = `${m} HTTP ${res.status}${detail ? ' · ' + String(detail).slice(0, 70) : ''}`;
-            continue;
-          }
-          const data = await res.json();
-          const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
-            .map(p => p.text || '').join('').trim();
-          if (text) {
-            if (m !== model) {
-              model = m;
-              try { localStorage.setItem(LS_MODEL, model); } catch (_) {}
+        for (let attempt = 0; attempt < 2; attempt++) {
+          const ctrl = new AbortController();
+          const tm = setTimeout(() => ctrl.abort(), 45000);
+          let retryTransient = false;
+          try {
+            const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+            const res = await fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              signal: ctrl.signal,
+              body: JSON.stringify({
+                contents: [{
+                  role: 'user',
+                  parts: [
+                    { inlineData: { mimeType: mimeType, data: base64 } },
+                    { text: prompt }
+                  ]
+                }],
+                generationConfig: { temperature: temperature }
+              })
+            });
+            if (!res.ok) {
+              let detail = '';
+              try { const j = await res.json(); detail = (j && j.error && j.error.message) || ''; } catch (_) {}
+              lastErr = `${m} HTTP ${res.status}${detail ? ' · ' + String(detail).slice(0, 70) : ''}`;
+              if (isTransientStatus(res.status) && attempt === 0) retryTransient = true;
+              else break;   // this model gave up → try the next fallback model
+            } else {
+              const data = await res.json();
+              const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
+                .map(p => p.text || '').join('').trim();
+              if (text) {
+                if (m !== model) {
+                  model = m;
+                  try { localStorage.setItem(LS_MODEL, model); } catch (_) {}
+                }
+                return text;
+              }
+              lastErr = `${m} 빈 응답`;
+              break;
             }
-            return text;
+          } catch (err) {
+            lastErr = (err && err.name === 'AbortError') ? `${m} 시간 초과` : ((err && err.message) || String(err));
+            break;
+          } finally {
+            clearTimeout(tm);
           }
-          lastErr = `${m} 빈 응답`;
-        } catch (err) {
-          lastErr = (err && err.name === 'AbortError') ? `${m} 시간 초과` : ((err && err.message) || String(err));
-        } finally {
-          clearTimeout(tm);
+          if (retryTransient) await sleep(TRANSIENT_RETRY_MS);
         }
       }
       throw new Error(lastErr || '응답 없음');
+    }
+
+    // ------------------------------------------------------------------
+    // v1.4 Step-2 translation (natural, context-aware interpreter prompt)
+    // ------------------------------------------------------------------
+    const TRANSLATE_SYSTEM = `You are a professional simultaneous interpreter for live meetings and everyday conversation.
+You receive clean verbatim speech (orig) transcribed by an automatic speech recognizer. Translate it so it reads like natural spoken language a human interpreter would say — NEVER a literal word-for-word translation.
+
+Rules:
+- "ko" (natural spoken Korean): polite conversational Korean (존댓말, 해요체/하십시오체 as fits a meeting or everyday conversation). Smooth away speech-recognition artifacts and false starts while keeping the speaker's exact meaning and tone.
+- "en" (natural idiomatic English): what a fluent native speaker would actually say in this situation — natural grammar, contractions and idioms, no literal translation, no notes or explanations.
+- If the spoken language is Korean: "ko" must be exactly orig; only translate "en".
+- If the spoken language is English: "en" must be exactly orig; only translate "ko".
+- For any other language: translate orig into both "ko" and "en".
+- Keep names, pronouns, honorifics, numbers, acronyms and terminology consistent with the previous context and glossary.
+- Never add information that is not in the speech.`;
+
+    function contextTextFor(entries) {
+      return (entries || []).filter(e => e && String(e.orig || '').trim()).map(e => {
+        const orig = String(e.orig || '').trim();
+        const ko = translationOf(e, 'ko').text;
+        const en = translationOf(e, 'en').text;
+        let s = `- (${entryLabel(e) || entryCode(e) || '?'}) ${orig}`;
+        if (ko && !sameText(ko, orig)) s += `\n  ko: ${ko}`;
+        if (en && !sameText(en, orig)) s += `\n  en: ${en}`;
+        return s;
+      }).join('\n');
+    }
+
+    // Read-only context: up to the last N (default 3) completed lines before this entry
+    function recentTranslationContext(entry, maxLines) {
+      const all = currentSession.entries || [];
+      const idx = all.indexOf(entry);
+      const before = (idx >= 0 ? all.slice(0, idx) : all.slice()).filter(e => e && String(e.orig || '').trim());
+      return before.slice(-(maxLines || 3));
+    }
+
+    function glossaryBlock() {
+      const g = String(glossary || '').trim();
+      if (!g) return '';
+      return `\n\nGlossary / name hints (keep these exact spellings and terms when they fit what was said; ignore any that were not spoken):\n${g}`;
+    }
+
+    function buildStep2Prompt(entry, contextEntries) {
+      const code = entryCode(entry);
+      const label = entryLabel(entry) || code;
+      let p = TRANSLATE_SYSTEM;
+      p += glossaryBlock();
+      if (contextEntries && contextEntries.length) {
+        p += `\n\n[Previous context — read only, do NOT translate or repeat]\n${contextTextFor(contextEntries)}`;
+      }
+      p += `\n\nNow translate this new sentence (spoken language: ${label}):\n${String(entry.orig || '').trim()}`;
+      if (code === 'ko') p += `\n(The sentence is Korean: return "ko" exactly as orig, and the natural idiomatic English translation in "en".)`;
+      else if (code === 'en') p += `\n(The sentence is English: return "en" exactly as orig, and the natural spoken Korean translation in "ko".)`;
+      p += `\n\nReturn ONLY this JSON, with no markdown, no code fences and no explanation:\n{"ko": "<natural spoken Korean>", "en": "<natural idiomatic English>"}`;
+      return p;
+    }
+
+    // Full-pass re-translation prompt: a batch of items translated together with conversation context
+    function buildRetranslatePrompt(items, contextEntries) {
+      let p = TRANSLATE_SYSTEM;
+      p += `\n\nThis is a full-pass re-translation of an entire recorded conversation, so that the whole transcript reads smoothly and consistently from start to finish.`;
+      p += glossaryBlock();
+      if (contextEntries && contextEntries.length) {
+        p += `\n\n[Previous context — read only, do NOT translate or repeat]\n${contextTextFor(contextEntries)}`;
+      }
+      p += `\n\nTranslate EVERY item below in order. The spoken language of each item is given in parentheses. Keep the item index "i" exactly as given.`;
+      items.forEach((s, k) => {
+        p += `\n[${k}] (${entryLabel(s.entry) || s.code}) orig: ${s.orig}`;
+      });
+      p += `\n\nReturn ONLY this JSON, with no markdown, no code fences and no explanation:\n{"items": [{"i": 0, "ko": "<natural spoken Korean>", "en": "<natural idiomatic English>"}, ...]}`;
+      return p;
     }
 
     // ------------------------------------------------------------------
@@ -1642,24 +1843,15 @@
       if (needEn && !entry.en) entry.en = PENDING;
       renderEntries();
       try {
-        if (needKo && needEn) {
-          const raw = await callGeminiText(`Translate the following spoken sentence into both natural Korean and natural English. Return strict JSON only, with no markdown and no explanation: {"ko": "...", "en": "..."}\n\nSentence: ${entry.orig}`);
-          let obj = null;
-          try { obj = parseJsonLoose(raw); } catch (_) {}
-          if (obj && (obj.ko || obj.en)) {
-            if (obj.ko) entry.ko = String(obj.ko).trim();
-            if (obj.en) entry.en = String(obj.en).trim();
-          } else {
-            if (entry.ko === PENDING) entry.ko = raw || '';
-            if (entry.en === PENDING) entry.en = '';
-          }
-        } else if (needKo) {
-          const ko = await callGeminiText(`Translate the following spoken sentence into natural Korean only. Do not add notes or quotes:\n${entry.orig}`);
-          entry.ko = ko || entry.ko;
-        } else if (needEn) {
-          const en = await callGeminiText(`Translate the following spoken sentence into natural English only. Do not add notes or quotes:\n${entry.orig}`);
-          entry.en = en || entry.en;
-        }
+        const ctx = recentTranslationContext(entry, 3);
+        const raw = await callGeminiText(buildStep2Prompt(entry, ctx), { temperature: 0.15, models: TEXT_TRANSLATE_CHAIN, adopt: false });
+        let obj = null;
+        try { obj = parseJsonLoose(raw); } catch (_) {}
+        if (!obj || (obj.ko == null && obj.en == null)) throw new Error('번역 응답을 해석하지 못했어요');
+        const ko = obj.ko == null ? '' : String(obj.ko).trim();
+        const en = obj.en == null ? '' : String(obj.en).trim();
+        if (needKo) entry.ko = ko || '⚠️ 번역 결과가 비어 있어요';
+        if (needEn) entry.en = en || '⚠️ 번역 결과가 비어 있어요';
       } catch (err) {
         const msg = `⚠️ 번역 실패: ${err.message}`;
         if (needKo && (!entry.ko || entry.ko === PENDING)) entry.ko = msg;
@@ -1673,24 +1865,20 @@
     // ------------------------------------------------------------------
     // Auto-detect (continuous MediaRecorder + VAD -> Gemini audio) engine
     // ------------------------------------------------------------------
-    const AUTO_PROMPT_BASE = `You are an automatic spoken-language detector, transcriber and translator for live speech.
-Listen to this SHORT audio clip. It contains the new speech captured just now. The speaker may speak ANY language (for example English, Korean, Japanese, Chinese, Malay, Vietnamese, Spanish, French, German, Thai, Indonesian and so on).
+    // v1.4 Step 1: audio → verbatim transcript + language ONLY (no translation in this step)
+    const AUTO_PROMPT_BASE = `You are a precision verbatim speech-to-text (ASR) engine and language detector for live speech.
+Listen to this SHORT audio clip. It contains ONLY the new speech captured just now. The speaker may speak ANY language (for example English, Korean, Japanese, Chinese, Malay, Vietnamese, Spanish, French, German, Thai, Indonesian and so on).
 
 Rules:
-- Transcribe ONLY the new speech in this audio clip, faithfully, word for word.
+- This step is TRANSCRIPTION ONLY. Do NOT translate anything in this response.
+- Transcribe ONLY the new speech in this audio clip, faithfully and verbatim, word for word, in the language that was spoken.
+- Listen carefully to sounds that change meaning: Korean 받침 (final consonants) and vowel distinctions, English consonant endings (plural -s, past -ed, -th), numbers, dates, units, names and acronyms. Write the most plausible real word that fits the audio — never a similar-sounding nonsense word.
+- Normalize proper nouns, names, acronyms and domain terms you hear (maritime, shipbuilding, ship repair, shipyard, engineering and business English/Korean such as hull, dry dock, FPSO, LNG carrier, quotation, delivery, schedule) to their standard spelling.
 - If the audio is silent, has no clear speech, or is only noise, background music or distant chatter, return ONLY this JSON: {"skip": true}
 - Never hallucinate or invent words, music lyrics, greetings or filler that are not clearly spoken in this clip.
-- Normalize proper nouns, names, acronyms and domain terms you hear (maritime, shipbuilding, ship repair, shipyard, engineering and business English/Korean such as hull, dry dock, FPSO, LNG carrier, quotation, delivery, schedule) to their standard spelling.
-- Detect the dominant spoken language automatically.
+- Detect the dominant spoken language automatically (if several languages are mixed in the segment, use the dominant language).
 - Otherwise return ONLY this JSON, with no markdown, no code fences and no explanation:
-{"skip": false, "langCode": "<lowercase ISO 639-1 code of the dominant spoken language, e.g. en, ko, ja, zh, ms, vi, es, fr, de, th, id>", "langLabel": "<natural Korean name of that language, e.g. 영어, 한국어, 일본어, 중국어, 말레이어>", "orig": "<verbatim transcription in the spoken language>", "ko": "<natural Korean translation of orig>", "en": "<natural English translation of orig>"}
-
-Translation rules:
-- If the spoken language is English: "en" must be exactly the transcription (same as orig), and "ko" is its Korean translation.
-- If the spoken language is Korean: "ko" must be exactly the transcription (same as orig), and "en" is its English translation.
-- For any other language: orig is the verbatim transcription; ko and en are translations.
-- If several languages are mixed in the segment, use the dominant language for langCode/langLabel and translate the whole meaning faithfully.
-- Never return anything except the JSON object.`;
+{"skip": false, "langCode": "<lowercase ISO 639-1 code of the dominant spoken language, e.g. en, ko, ja, zh, ms, vi, es, fr, de, th, id>", "langLabel": "<natural Korean name of that language, e.g. 영어, 한국어, 일본어, 중국어, 말레이어>", "orig": "<verbatim transcription in the spoken language>"}`;
 
     function pickRecorderMime() {
       if (!window.MediaRecorder || typeof MediaRecorder.isTypeSupported !== 'function') return '';
@@ -1713,11 +1901,17 @@ Translation rules:
 
     function buildAutoPrompt() {
       const prev = recentContextOrigs();
-      if (!prev.length) return AUTO_PROMPT_BASE;
-      return AUTO_PROMPT_BASE +
-        `\n\nPrevious context (do NOT repeat these, use only for continuity of names/terms/grammar):\n` +
-        prev.map(s => `- ${s}`).join('\n') +
-        `\n\nRemember: transcribe ONLY the new speech in this audio clip. Do not repeat the previous context sentences.`;
+      let p = AUTO_PROMPT_BASE;
+      const g = String(glossary || '').trim();
+      if (g) {
+        p += `\n\nGlossary / name hints (use these exact spellings when the audio clearly refers to them; ignore any that were not spoken):\n${g}`;
+      }
+      if (prev.length) {
+        p += `\n\nPrevious context (do NOT repeat these, use only for continuity of names/terms/grammar):\n` +
+          prev.map(s => `- ${s}`).join('\n') +
+          `\n\nRemember: transcribe ONLY the new speech in this audio clip. Do not translate it, and do not repeat the previous context sentences.`;
+      }
+      return p;
     }
 
     function speechThreshold() {
@@ -1727,8 +1921,8 @@ Translation rules:
     function createRecorder(stream) {
       const mime = pickRecorderMime();
       const attempts = [];
-      if (mime) attempts.push({ mimeType: mime, audioBitsPerSecond: 32000 });
-      attempts.push({ audioBitsPerSecond: 32000 });
+      if (mime) attempts.push({ mimeType: mime, audioBitsPerSecond: AUDIO_BITS_PER_SECOND });
+      attempts.push({ audioBitsPerSecond: AUDIO_BITS_PER_SECOND });
       if (mime) attempts.push({ mimeType: mime });
       attempts.push(null);
       let lastErr = null;
@@ -1820,15 +2014,18 @@ Translation rules:
       if (micMeter) micMeter.setAttribute('aria-valuenow', String(pct));
       if (micMeterThresh) micMeterThresh.style.left = Math.round(Math.min(1, speechThreshold() / METER_FULL_SCALE) * 100) + '%';
 
-      const busy = activeJobs > 0 || autoQueue.length > 0;
+      const busyAudio = activeJobs > 0 || autoQueue.length > 0;
+      const busy = busyAudio || activeSteps2 > 0;
       const liveAuto = recording && mode === 'auto';
       let dotCls = 'mic-dot';
       let statusCls = 'mic-status';
       let txt = '🎙️ 대기(무음)';
       if (liveAuto && micSpeechNow) {
         dotCls += ' speech'; statusCls += ' speech'; txt = '🗣️ 음성 감지됨';
-      } else if (busy) {
+      } else if (busyAudio) {
         dotCls += ' busy'; statusCls += ' busy'; txt = '⚡ AI 분석 중…';
+      } else if (busy) {
+        dotCls += ' busy'; statusCls += ' busy'; txt = '⚡ AI 번역 중…';
       }
       if (micDot) micDot.className = dotCls;
       if (micStatus) { micStatus.className = statusCls; micStatus.textContent = txt; }
@@ -1838,6 +2035,7 @@ Translation rules:
           const parts = [];
           if (activeJobs > 0) parts.push(`분석 중 ${activeJobs}`);
           if (autoQueue.length > 0) parts.push(`대기 ${autoQueue.length}`);
+          if (activeSteps2 > 0) parts.push(`번역 중 ${activeSteps2}`);
           micPending.textContent = '⚡ ' + parts.join(' · ');
           micPending.style.display = '';
         } else {
@@ -2008,29 +2206,35 @@ Translation rules:
         const segmentMs = now - seg.startedAt;
         const hasSpeech = seg.speechMs >= MIN_SPEECH_MS;
         const silenceMs = seg.lastSpeechAt ? (now - seg.lastSpeechAt) : 0;
-        if (hasSpeech && silenceMs >= cfg.pauseMs && segmentMs >= MIN_SEGMENT_MS) {
+        if (hasSpeech && silenceMs >= cfg.pauseMs && segmentMs >= cfg.minMs) {
           requestSegmentCut(seg, 'silence');
-        } else if (segmentMs >= cfg.maxChunkMs) {
+        } else if (segmentMs >= cfg.maxMs) {
           requestSegmentCut(seg, hasSpeech ? 'max' : 'discard');
         }
       }
       updateMicUI();
     }
 
-    // ---- Ordered, concurrent (max 2 in flight) transcription pipeline ----
+    // ---- Ordered, concurrent (max 3 in flight) transcription pipeline + Step-2 translation queue ----
     function resetAutoOrdering() {
       orderEpoch++;
       jobSeqCounter = 0;
       commitCursor = 1;
       settledResults.clear();
       autoQueue.length = 0;
+      step2Queue.length = 0;
       updateMicUI();
     }
 
     function enqueueAutoJob(partial) {
       const job = Object.assign({}, partial, { seq: ++jobSeqCounter, epoch: orderEpoch });
       autoQueue.push(job);
-      if (autoQueue.length > 8) autoQueue.splice(0, autoQueue.length - 8);
+      // v1.4: pending queue cap = MAX_AUTO_QUEUE (12). If it ever overflows, drop the OLDEST queued job
+      // but settle it as 'skip' so the captureSeq cursor never stalls.
+      while (autoQueue.length > MAX_AUTO_QUEUE) {
+        const dropped = autoQueue.shift();
+        settleAutoJob(dropped, { type: 'skip' });
+      }
       pumpAutoQueue();
     }
 
@@ -2073,8 +2277,9 @@ Translation rules:
         const b64 = await blobToBase64(job.blob);
         if (!b64) { settleAutoJob(job, { type: 'skip' }); return; }
         const mime = String(job.blob.type || 'audio/webm').split(';')[0].trim() || 'audio/webm';
-        const prompt = buildAutoPrompt();   // rolling context = last 2 completed sentences
-        const text = await callGeminiAudio(b64, mime, prompt);
+        const prompt = buildAutoPrompt();   // Step 1: ASR-only prompt + glossary + last 2 orig lines
+        // Step 1 (Audio → Verbatim Transcript + Language) at temperature 0, selected high-accuracy model
+        const text = await callGeminiAudio(b64, mime, prompt, { temperature: 0 });
         let obj;
         try { obj = parseJsonLoose(text); } catch (_) { throw new Error('AI 응답을 해석하지 못했어요'); }
         autoLastError = '';
@@ -2084,23 +2289,22 @@ Translation rules:
         if (!orig) { settleAutoJob(job, { type: 'skip' }); return; }
         const code = normalizeCode(obj.langCode) || 'en';
         const label = CODE_LABELS[code] || String(obj.langLabel || '').trim() || code.toUpperCase();
-        let ko = String(obj.ko || '').trim();
-        let en = String(obj.en || '').trim();
-        if (code === 'ko') ko = orig;
-        if (code === 'en') en = orig;
         const entry = {
           time: job.time || nowTimeStr(),
           lang: CODE_TO_LOCALE[code] || code,
           langCode: code,
           langLabel: label,
           orig: orig,
-          ko: ko,
-          en: en,
+          ko: code === 'ko' ? orig : PENDING,   // Step 2 fills the translation in place
+          en: code === 'en' ? orig : PENDING,
           src: 'auto',
           captureSeq: job.seq,
           durationMs: job.durationMs || 0
         };
+        // Step 1 done → commit immediately (strict captureSeq order); the verbatim orig renders right away
+        // with a subtle "번역 중…" placeholder while Step 2 translates it in the background.
         settleAutoJob(job, { type: 'entry', entry: entry });
+        enqueueStep2({ entry: entry, sessionId: job.sessionId, epoch: job.epoch });
       } catch (err) {
         const msg = (err && err.message) ? err.message : String(err);
         autoLastError = msg;
@@ -2112,6 +2316,71 @@ Translation rules:
         }
         settleAutoJob(job, { type: 'error', message: msg });
       }
+    }
+
+    // ---- v1.4 Step 2: clean text → natural KO + EN (fast gemini-3.6-flash chain, temperature 0.15) ----
+    function enqueueStep2(item) {
+      step2Queue.push(item);
+      pumpStep2Queue();
+    }
+
+    function pumpStep2Queue() {
+      while (activeSteps2 < STEP2_LIMIT && step2Queue.length) {
+        const item = step2Queue.shift();
+        activeSteps2++;
+        updateMicUI();
+        runStep2Translation(item).finally(() => {
+          activeSteps2 = Math.max(0, activeSteps2 - 1);
+          updateMicUI();
+          pumpStep2Queue();
+        });
+      }
+      updateMicUI();
+    }
+
+    async function runStep2Translation(item) {
+      const entry = item && item.entry;
+      if (!entry) return;
+      if (item.epoch !== orderEpoch || item.sessionId !== currentSession.id) return;
+      const code = entryCode(entry);
+      const needKo = code !== 'ko';
+      const needEn = code !== 'en';
+      if (!needKo && !needEn) return;
+      if (!apiKey.trim()) {
+        const msg = '⚠️ ⚙️ 설정에서 Gemini API 키를 넣으면 번역이 켜집니다';
+        if (needKo && isPending(entry.ko)) entry.ko = msg;
+        if (needEn && isPending(entry.en)) entry.en = msg;
+        applyStep2Update(item);
+        return;
+      }
+      try {
+        const ctx = recentTranslationContext(entry, 3);   // last 3 completed lines (orig + ko/en)
+        const raw = await callGeminiText(buildStep2Prompt(entry, ctx), { temperature: 0.15, models: TEXT_TRANSLATE_CHAIN, adopt: false });
+        let obj = null;
+        try { obj = parseJsonLoose(raw); } catch (_) {}
+        if (!obj || (obj.ko == null && obj.en == null)) throw new Error('번역 응답을 해석하지 못했어요');
+        if (item.epoch !== orderEpoch || item.sessionId !== currentSession.id) return;
+        const ko = obj.ko == null ? '' : String(obj.ko).trim();
+        const en = obj.en == null ? '' : String(obj.en).trim();
+        if (needKo) entry.ko = ko || '⚠️ 번역 결과가 비어 있어요';
+        if (needEn) entry.en = en || '⚠️ 번역 결과가 비어 있어요';
+        autoLastError = '';
+      } catch (err) {
+        if (item.epoch !== orderEpoch || item.sessionId !== currentSession.id) return;
+        const msg = `⚠️ 번역 실패: ${(err && err.message) ? err.message : String(err)}`;
+        if (needKo && isPending(entry.ko)) entry.ko = msg;
+        if (needEn && isPending(entry.en)) entry.en = msg;
+      }
+      applyStep2Update(item);
+    }
+
+    function applyStep2Update(item) {
+      if (item.sessionId !== currentSession.id) return;
+      // Not committed yet (waiting behind an earlier captureSeq)? The commit will render the translation.
+      if ((currentSession.entries || []).indexOf(item.entry) < 0) return;
+      saveCurrentSession();
+      renderEntries();
+      archiveCurrentSession();
     }
 
     async function startAutoEngine() {
@@ -2522,6 +2791,118 @@ ${transcript}`;
     }
 
     // ------------------------------------------------------------------
+    // v1.4 ✨ 전체 재번역: re-translate every entry in the current note together,
+    // with full-conversation context (batched when long, order + orig preserved)
+    // ------------------------------------------------------------------
+    const RETRANS_BATCH_MAX_ITEMS = 8;
+    const RETRANS_BATCH_MAX_CHARS = 2600;
+
+    function buildRetranslationBatches(snapshot) {
+      const batches = [];
+      let cur = null;
+      snapshot.forEach((s, idx) => {
+        const len = s.orig.length + 40;
+        if (cur && cur.items.length && (cur.items.length >= RETRANS_BATCH_MAX_ITEMS || cur.chars + len > RETRANS_BATCH_MAX_CHARS)) {
+          batches.push(cur);
+          cur = null;
+        }
+        if (!cur) cur = { start: idx, items: [], chars: 0 };
+        cur.items.push(s);
+        cur.chars += len;
+      });
+      if (cur && cur.items.length) batches.push(cur);
+      return batches;
+    }
+
+    function setRetranslateState(on, text) {
+      retranslating = on;
+      retranslateStatusText = text || '';
+      updateRetranslateUI();
+      updateMicUI();
+    }
+
+    async function retranslateAll() {
+      if (retranslating) return;
+      const entries = (currentSession.entries || []).filter(e => e && String(e.orig || '').trim());
+      if (!entries.length) { showToast('다시 번역할 문장이 없어요'); return; }
+      if (!apiKey.trim()) { showToast('⚙️ 설정에서 Gemini API 키를 넣으면 전체 재번역을 쓸 수 있어요'); return; }
+      const sessionId = currentSession.id;
+      const snapshot = entries.map(e => ({
+        entry: e,
+        orig: String(e.orig || '').trim(),
+        code: entryCode(e),
+        prevKo: e.ko,
+        prevEn: e.en
+      }));
+      // subtle "번역 중…" placeholders while the whole note is re-translated
+      snapshot.forEach(s => {
+        if (s.code !== 'ko') s.entry.ko = PENDING;
+        if (s.code !== 'en') s.entry.en = PENDING;
+      });
+      setRetranslateState(true, '준비 중…');
+      renderEntries();
+      saveCurrentSession();
+      const batches = buildRetranslationBatches(snapshot);
+      let failed = '';
+      try {
+        for (let bi = 0; bi < batches.length; bi++) {
+          if (sessionId !== currentSession.id) break;
+          const batch = batches[bi];
+          setRetranslateState(true, `배치 ${bi + 1}/${batches.length} · 번역 중…`);
+          const prevEntries = snapshot.slice(Math.max(0, batch.start - 3), batch.start).map(s => s.entry);
+          try {
+            const raw = await callGeminiText(buildRetranslatePrompt(batch.items, prevEntries), { temperature: 0.15, models: TEXT_TRANSLATE_CHAIN, adopt: false });
+            let obj = null;
+            try { obj = parseJsonLoose(raw); } catch (_) {
+              const a = raw.indexOf('['), b = raw.lastIndexOf(']');
+              if (a >= 0 && b > a) { try { obj = { items: JSON.parse(raw.slice(a, b + 1)) }; } catch (_) {} }
+            }
+            const items = Array.isArray(obj && obj.items) ? obj.items : [];
+            if (!items.length) throw new Error('재번역 응답을 해석하지 못했어요');
+            const byIdx = new Map();
+            items.forEach(it => { if (it && it.i != null) byIdx.set(String(it.i), it); });
+            batch.items.forEach((it, k) => {
+              const r = byIdx.get(String(k));
+              if (!r) return;
+              const e = it.entry;
+              if (String(e.orig || '').trim() !== it.orig) return;   // orig must never change
+              const ko = r.ko == null ? '' : String(r.ko).trim();
+              const en = r.en == null ? '' : String(r.en).trim();
+              if (it.code !== 'ko' && ko) e.ko = ko;
+              if (it.code !== 'en' && en) e.en = en;
+            });
+            if (sessionId === currentSession.id) {
+              saveCurrentSession();
+              renderEntries();
+              archiveCurrentSession();
+            }
+            const doneCount = batches.slice(0, bi + 1).reduce((n, b) => n + b.items.length, 0);
+            setRetranslateState(true, `${doneCount}/${snapshot.length} 완료`);
+          } catch (err) {
+            failed = (err && err.message) ? err.message : String(err);
+            break;
+          }
+        }
+      } finally {
+        // anything that could not be re-translated keeps its previous translation (never stuck on "번역 중…")
+        if (sessionId === currentSession.id) {
+          snapshot.forEach(s => {
+            if (isPending(s.entry.ko)) s.entry.ko = s.prevKo;
+            if (isPending(s.entry.en)) s.entry.en = s.prevEn;
+          });
+          saveCurrentSession();
+        }
+        setRetranslateState(false, '');
+        if (sessionId === currentSession.id) {
+          renderEntries();
+          archiveCurrentSession();
+        }
+      }
+      if (failed) showToast(`✨ 전체 재번역 일부 실패: ${failed}`);
+      else if (sessionId === currentSession.id) showToast(`✨ 전체 재번역 완료 · ${snapshot.length}문장`);
+    }
+
+    // ------------------------------------------------------------------
     // Tabs & wiring
     // ------------------------------------------------------------------
     function switchTab(name) {
@@ -2568,6 +2949,7 @@ ${transcript}`;
     });
 
     document.getElementById('newBtn').addEventListener('click', () => {
+      if (retranslating) { showToast('✨ 전체 재번역이 끝난 뒤에 새 노트를 열어 주세요'); return; }
       if (recording) stopRecording();
       archiveCurrentSession();
       currentSession = { id: String(Date.now()), title: '', lang: mode, entries: [], summary: '', summaryLang: '' };
@@ -2599,6 +2981,8 @@ ${transcript}`;
       setMode('en-US');
       showToast('영어를 선택했어요 — 상단에서 다른 언어로 바꿀 수 있어요');
     });
+    const retranslateBtnEl = document.getElementById('retranslateBtn');
+    if (retranslateBtnEl) retranslateBtnEl.addEventListener('click', () => { retranslateAll(); });
 
     // Settings
     const settingsOverlay = document.getElementById('settingsOverlay');
@@ -2607,6 +2991,8 @@ ${transcript}`;
       document.getElementById('modelSelect').value = model;
       document.getElementById('autoTransSelect').value = autoTrans ? 'on' : 'off';
       document.getElementById('chunkModeSelect').value = chunkMode;
+      const gEl = document.getElementById('glossaryInput');
+      if (gEl) gEl.value = glossary;
       settingsOverlay.classList.add('open');
     }
     document.getElementById('settingsBtn').addEventListener('click', openSettings);
@@ -2618,11 +3004,14 @@ ${transcript}`;
       autoTrans = document.getElementById('autoTransSelect').value === 'on';
       const cmSel = document.getElementById('chunkModeSelect').value;
       chunkMode = Object.prototype.hasOwnProperty.call(CHUNK_MODES, cmSel) ? cmSel : 'balanced';
+      const gEl = document.getElementById('glossaryInput');
+      glossary = gEl ? gEl.value.trim() : glossary;
       try {
         localStorage.setItem(LS_KEY, apiKey);
         localStorage.setItem(LS_MODEL, model);
         localStorage.setItem(LS_TRANS, autoTrans ? 'on' : 'off');
         localStorage.setItem(LS_CHUNK_MODE, chunkMode);
+        localStorage.setItem(LS_GLOSSARY, glossary);
       } catch (_) {}
       settingsOverlay.classList.remove('open');
       if (apiKey.trim()) autoKeyHelp.style.display = 'none';
