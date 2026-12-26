@@ -80,11 +80,23 @@
       text-overflow: ellipsis;
     }
 
+    .ver {
+      font-size: 10px;
+      font-weight: 800;
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      background: rgba(56, 189, 248, 0.1);
+      border-radius: 999px;
+      padding: 1px 6px;
+      flex-shrink: 0;
+    }
+
     .timer {
       font-size: 12.5px;
       color: var(--muted);
       font-variant-numeric: tabular-nums;
       margin-left: 2px;
+      flex-shrink: 0;
     }
 
     .head-actions {
@@ -116,11 +128,13 @@
       background: var(--bg);
       flex-shrink: 0;
       overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
     }
 
     .langs {
       display: flex;
       gap: 5px;
+      flex-shrink: 0;
     }
 
     .lang-btn {
@@ -149,6 +163,54 @@
       border-radius: 999px;
       padding: 4px 9px;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* View language bar */
+    .view-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 14px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .view-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .seg {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      flex-shrink: 0;
+    }
+
+    .seg-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #062135;
     }
 
     /* Tabs */
@@ -198,16 +260,85 @@
     }
 
     .live-label {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #7dd3fc;
       margin-bottom: 4px;
+      line-height: 1.45;
     }
 
     .live-text {
       font-size: 15.5px;
       line-height: 1.45;
       color: #eaf4ff;
+    }
+
+    .live-help {
+      margin-top: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      background: rgba(251, 191, 36, 0.08);
+      color: #fde68a;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .live-help-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 7px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--elev);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .mini-btn.primary {
+      border-color: rgba(56, 189, 248, 0.5);
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+    }
+
+    .mini-btn.danger {
+      border-color: rgba(244, 63, 94, 0.4);
+      background: rgba(244, 63, 94, 0.1);
+      color: #fda4af;
+    }
+
+    /* Filter chips */
+    .live-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .filter-chip.active {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--accent);
+      color: #e0f2fe;
     }
 
     /* Recorded entries */
@@ -225,23 +356,69 @@
       align-items: center;
       font-size: 11px;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
     }
 
-    .entry-orig {
+    .entry-badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(168, 198, 240, 0.12);
+      color: #cfe3ff;
+      border: 1px solid rgba(168, 198, 240, 0.22);
+      white-space: nowrap;
+    }
+
+    .entry-badge[data-code="en"],
+    .lang-pill[data-code="en"] { color: #bae6fd; border-color: rgba(56, 189, 248, 0.4); background: rgba(56, 189, 248, 0.12); }
+    .entry-badge[data-code="ko"],
+    .lang-pill[data-code="ko"] { color: #ddd6fe; border-color: rgba(167, 139, 250, 0.45); background: rgba(167, 139, 250, 0.14); }
+    .entry-badge[data-code="ja"],
+    .lang-pill[data-code="ja"] { color: #fbcfe8; border-color: rgba(244, 114, 182, 0.45); background: rgba(244, 114, 182, 0.12); }
+    .entry-badge[data-code="zh"],
+    .lang-pill[data-code="zh"] { color: #fde68a; border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.12); }
+
+    .entry-line {
       font-size: 15px;
       line-height: 1.48;
       color: var(--text);
+      word-break: break-word;
     }
 
-    .entry-ko {
-      margin-top: 5px;
-      padding-top: 5px;
+    .entry-line + .entry-line {
+      margin-top: 6px;
+      padding-top: 6px;
       border-top: 1px solid rgba(255, 255, 255, 0.07);
-      font-size: 13.5px;
-      line-height: 1.45;
-      color: #b7cff0;
     }
+
+    .entry-main { font-size: 15.5px; }
+    .entry-orig { color: #eaf3ff; }
+    .entry-ko { color: #bfdbfe; font-size: 14.5px; }
+    .entry-en { color: #bbf7d0; font-size: 14.5px; }
+    .entry-sub { font-size: 12.5px; line-height: 1.45; color: var(--muted); }
+    .entry-err { color: #fda4af; font-size: 12.5px; line-height: 1.45; }
+
+    .line-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      padding: 1px 6px;
+      border-radius: 6px;
+      margin-right: 6px;
+      vertical-align: 1.5px;
+      background: rgba(168, 198, 240, 0.14);
+      color: #cfe3ff;
+    }
+
+    .entry-ko .line-tag, .hp-ko .line-tag { background: rgba(96, 165, 250, 0.2); color: #93c5fd; }
+    .entry-en .line-tag, .hp-en .line-tag { background: rgba(74, 222, 128, 0.16); color: #86efac; }
+
+    .pending { opacity: 0.7; font-style: italic; animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
 
     .empty {
       text-align: center;
@@ -252,6 +429,14 @@
     }
 
     /* Summary card */
+    .summary-meta {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 0 0 6px 2px;
+      min-height: 14px;
+    }
+
     .summary-card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -291,32 +476,115 @@
       cursor: pointer;
     }
 
-    /* History item */
-    .hist-item {
+    /* History controls */
+    .hist-controls {
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 12px 14px;
-      margin-bottom: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
+      flex-direction: column;
+      gap: 9px;
     }
 
-    .hist-info { min-width: 0; }
+    .hc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hc-row.chips {
+      justify-content: flex-start;
+      gap: 6px;
+    }
+
+    /* History item */
+    .hist-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 13px;
+      margin-bottom: 10px;
+    }
+
+    .hist-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
     .hist-title {
       font-size: 14px;
       font-weight: 700;
-      white-space: nowrap;
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
+      white-space: nowrap;
     }
-    .hist-sub {
-      font-size: 12px;
+
+    .hist-btns {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .hist-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 7px;
+    }
+
+    .lang-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
       color: var(--muted);
-      margin-top: 2px;
+      background: rgba(168, 198, 240, 0.08);
+      white-space: nowrap;
     }
+
+    .lang-pill.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.4);
+    }
+
+    .hist-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .hist-preview {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(168, 198, 240, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hp-line {
+      font-size: 12.5px;
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      word-break: break-word;
+    }
+
+    .hp-main { color: var(--text); font-size: 13px; }
+    .hp-ko { color: #bfdbfe; }
+    .hp-en { color: #bbf7d0; }
+    .hp-sub { color: var(--muted); }
+    .hp-more { font-size: 11px; color: var(--muted); margin-top: 2px; }
 
     /* Bottom controls */
     footer {
@@ -419,7 +687,7 @@
 
     .toast {
       position: fixed;
-      top: calc(58px + var(--safe-t));
+      bottom: calc(78px + var(--safe-b));
       left: 50%;
       transform: translateX(-50%);
       padding: 7px 14px;
@@ -432,6 +700,8 @@
       pointer-events: none;
       transition: opacity 0.2s ease;
       z-index: 50;
+      max-width: 92vw;
+      text-align: center;
     }
     .toast.show { opacity: 1; }
   </style>
@@ -442,6 +712,7 @@
       <div class="brand">
         <span class="rec-dot" id="recDot"></span>
         <span class="title">실시간 번역 · AI 노트</span>
+        <span class="ver">v1.2</span>
         <span class="timer" id="timer">00:00</span>
       </div>
       <div class="head-actions">
@@ -452,12 +723,22 @@
 
     <div class="toolbar">
       <div class="langs" role="tablist" aria-label="듣는 언어">
-        <button class="lang-btn active" data-lang="en-US">영어</button>
-        <button class="lang-btn" data-lang="ja-JP">일본어</button>
-        <button class="lang-btn" data-lang="zh-CN">중국어</button>
-        <button class="lang-btn" data-lang="ko-KR">한국어</button>
+        <button class="lang-btn active" data-mode="auto">🌐 자동 감지</button>
+        <button class="lang-btn" data-mode="en-US">영어</button>
+        <button class="lang-btn" data-mode="ja-JP">일본어</button>
+        <button class="lang-btn" data-mode="zh-CN">중국어</button>
+        <button class="lang-btn" data-mode="ko-KR">한국어</button>
       </div>
       <div class="wake-badge" id="wakeBadge" style="display:none;">화면 켜짐 유지</div>
+    </div>
+
+    <div class="view-bar" id="liveViewBar">
+      <span class="view-title">표시 언어</span>
+      <div class="seg" role="tablist" aria-label="표시 언어">
+        <button class="seg-btn view-btn" data-view="ko">한국어</button>
+        <button class="seg-btn view-btn" data-view="en">영어</button>
+        <button class="seg-btn view-btn active" data-view="both">한국어+영어</button>
+      </div>
     </div>
 
     <div class="tabs">
@@ -471,22 +752,43 @@
       <div class="live-box">
         <div class="live-label" id="liveLabel">대기 중 · 아래 '기록 시작' 버튼을 눌러 주세요</div>
         <div class="live-text" id="interimText"></div>
+        <div class="live-help" id="autoKeyHelp" style="display:none;">
+          🌐 <b>자동 감지</b>는 모든 언어를 알아듣고 <b>한국어·영어</b>로 번역하는 무료 <b>Gemini API 키</b>가 필요해요.
+          <div class="live-help-btns">
+            <button class="mini-btn primary" id="autoKeyOpenSettings">⚙️ 설정에서 키 넣기</button>
+            <button class="mini-btn" id="autoKeyUseManual">언어 직접 선택</button>
+          </div>
+        </div>
       </div>
+      <div class="live-filter" id="liveFilterBar" style="display:none;"></div>
       <div id="entries"></div>
     </main>
 
     <!-- AI Summary -->
     <section class="pane" id="pane-summary">
       <div class="action-row">
-        <button class="btn-pri" id="runSummaryBtn">✨ 지금 전체 요약하기</button>
+        <button class="btn-pri" id="runSummaryBtn">✨ 한국어 요약</button>
+        <button class="btn-pri" id="runSummaryEnBtn">✨ English Summary</button>
         <button class="btn-sec" id="copyAllBtn">📋 전체 복사</button>
         <button class="btn-sec" id="downloadBtn">💾 .txt 저장</button>
       </div>
-      <div class="summary-card" id="summaryOut">아직 요약이 없습니다. 회의를 기록한 뒤 '✨ 지금 전체 요약하기'를 눌러 주세요.</div>
+      <div class="summary-meta" id="summaryMeta"></div>
+      <div class="summary-card" id="summaryOut">아직 요약이 없습니다. 회의를 기록한 뒤 '✨ 한국어 요약' 또는 '✨ English Summary'를 눌러 주세요.</div>
     </section>
 
     <!-- Saved Notes -->
     <section class="pane" id="pane-history">
+      <div class="hist-controls">
+        <div class="hc-row">
+          <span class="view-title">저장 보기 언어</span>
+          <div class="seg" role="tablist" aria-label="저장 보기 언어">
+            <button class="seg-btn view-btn" data-view="ko">한국어</button>
+            <button class="seg-btn view-btn" data-view="en">영어</button>
+            <button class="seg-btn view-btn active" data-view="both">한국어+영어</button>
+          </div>
+        </div>
+        <div class="hc-row chips" id="histLangChips"></div>
+      </div>
       <div id="historyList"></div>
     </section>
 
@@ -506,10 +808,10 @@
       </div>
 
       <div class="field">
-        <label for="apiKeyInput">Gemini API 키 (실시간 번역 · AI 요약용)</label>
+        <label for="apiKeyInput">Gemini API 키 (자동 언어 감지 · 실시간 번역 · AI 요약용)</label>
         <input id="apiKeyInput" type="password" placeholder="AIza... (무료 키 · 이 브라우저에만 저장)" />
         <div class="hint">
-          Google AI Studio(<a href="https://aistudio.google.com/apikey" target="_blank" style="color:#7dd3fc;">aistudio.google.com/apikey</a>)에서 무료 발급한 키를 넣으면 외국어 문장이 <b>실시간 한국어 번역</b>되고, <b>핵심 요약·할 일 정리</b>까지 자동으로 됩니다.
+          Google AI Studio(<a href="https://aistudio.google.com/apikey" target="_blank" style="color:#7dd3fc;">aistudio.google.com/apikey</a>)에서 무료 발급한 키를 넣으면 <b>🌐 자동 감지</b>가 모든 언어를 실시간으로 알아듣고 <b>한국어·영어</b>로 번역하며, <b>핵심 요약·할 일 정리</b>까지 자동으로 됩니다. 키 없이도 영어·일본어·중국어·한국어 수동 모드는 사용할 수 있어요.
         </div>
       </div>
 
@@ -523,14 +825,15 @@
       </div>
 
       <div class="field">
-        <label for="autoTransSelect">실시간 한국어 번역</label>
+        <label for="autoTransSelect">실시간 한·영 번역 (수동 언어 모드)</label>
         <select id="autoTransSelect">
-          <option value="on" selected>켜기 (외국어 문장마다 바로 한국어 번역)</option>
+          <option value="on" selected>켜기 (외국어 문장을 한국어+영어로 번역)</option>
           <option value="off">끄기 (원문 기록만 빠르게)</option>
         </select>
       </div>
 
       <button class="btn-pri" id="saveSettingsBtn" style="width:100%;padding:12px;">저장하기</button>
+      <div class="hint" style="text-align:center;margin-top:10px;">실시간 번역 · AI 노트 v1.2</div>
     </div>
   </div>
 
@@ -541,25 +844,55 @@
       'zh-CN': '중국어',
       'ko-KR': '한국어'
     };
+    const LOCALE_TO_CODE = { 'en-US': 'en', 'ja-JP': 'ja', 'zh-CN': 'zh', 'ko-KR': 'ko' };
+    const CODE_TO_LOCALE = { en: 'en-US', ja: 'ja-JP', zh: 'zh-CN', ko: 'ko-KR' };
+    const CODE_LABELS = {
+      ko: '한국어', en: '영어', ja: '일본어', zh: '중국어', ms: '말레이어', vi: '베트남어',
+      es: '스페인어', fr: '프랑스어', de: '독일어', th: '태국어', id: '인도네시아어',
+      ru: '러시아어', pt: '포르투갈어', it: '이탈리아어', ar: '아랍어', hi: '힌디어',
+      tr: '터키어', nl: '네덜란드어', tl: '필리핀어', my: '버마어', km: '크메르어', mn: '몽골어',
+      sv: '스웨덴어', pl: '폴란드어', he: '히브리어', uk: '우크라이나어', fa: '페르시아어'
+    };
+    const VIEWS = ['ko', 'en', 'both'];
+    const VIEW_LABELS = { ko: '한국어', en: '영어', both: '한국어+영어' };
+    const PENDING = '번역 중…';
+    const AUTO_CHUNK_MS = 5000;
+    const MIN_BLOB_BYTES = 2048;
+    const ALL_FILTER = '전체';
 
     const LS_KEY = 'livenotes_gemini_key';
     const LS_MODEL = 'livenotes_gemini_model';
     const LS_TRANS = 'livenotes_auto_trans';
     const LS_CURRENT = 'livenotes_current_session';
     const LS_HISTORY = 'livenotes_history';
+    const LS_VIEW = 'livenotes_view_lang';
 
     // Share Gemini API key saved on /silver/ (same origin myhoon76-svg.github.io!)
     let apiKey = localStorage.getItem(LS_KEY) || localStorage.getItem('nadia_gemini_key') || localStorage.getItem('nadia_api_key') || '';
     let model = localStorage.getItem(LS_MODEL) || localStorage.getItem('nadia_gemini_model') || 'gemini-3.5-flash-lite';
     let autoTrans = localStorage.getItem(LS_TRANS) !== 'off';
-    let lang = 'en-US';
     const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
+
+    // Input mode: 'auto' (every language, Gemini audio) or a manual SpeechRecognition locale
+    let mode = 'auto';
+    let viewLang = VIEWS.indexOf(localStorage.getItem(LS_VIEW)) >= 0 ? localStorage.getItem(LS_VIEW) : 'both';
+    let histLangFilter = ALL_FILTER;
+    let liveLangFilter = ALL_FILTER;
 
     let recording = false;
     let recognition = null;
     let wakeLock = null;
     let elapsedSec = 0;
     let timerId = null;
+
+    // Auto-detect (MediaRecorder) engine state
+    let mediaStream = null;
+    let mediaRecorder = null;
+    let autoCycleTimer = null;
+    const autoQueue = [];
+    let autoProcessing = false;
+    let autoLastError = '';
+    let autoErrorToastAt = 0;
 
     let currentSession = loadCurrentSession();
 
@@ -568,12 +901,19 @@
     const timerEl = document.getElementById('timer');
     const liveLabel = document.getElementById('liveLabel');
     const interimText = document.getElementById('interimText');
+    const autoKeyHelp = document.getElementById('autoKeyHelp');
     const entriesEl = document.getElementById('entries');
     const summaryOut = document.getElementById('summaryOut');
+    const summaryMeta = document.getElementById('summaryMeta');
     const historyList = document.getElementById('historyList');
     const wakeBadge = document.getElementById('wakeBadge');
     const toastEl = document.getElementById('toast');
+    const liveFilterBar = document.getElementById('liveFilterBar');
+    const histLangChips = document.getElementById('histLangChips');
 
+    // ------------------------------------------------------------------
+    // Small helpers
+    // ------------------------------------------------------------------
     function showToast(msg) {
       toastEl.textContent = msg;
       toastEl.classList.add('show');
@@ -581,59 +921,121 @@
       showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2200);
     }
 
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
     function nowTimeStr() {
       const d = new Date();
-      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`;
+      return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`;
     }
 
     function nowTitleStr() {
       const d = new Date();
-      return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} (${LANG_NAMES[lang]})`;
+      const src = mode === 'auto' ? '자동 감지' : (LANG_NAMES[mode] || mode);
+      return `${d.getMonth() + 1}/${d.getDate()} ${pad2(d.getHours())}:${pad2(d.getMinutes())} (${src})`;
     }
 
     function formatMMSS(sec) {
       const m = Math.floor(sec / 60);
       const s = sec % 60;
-      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      return `${pad2(m)}:${pad2(s)}`;
     }
 
+    function sameText(a, b) {
+      const n = s => String(s || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      return n(a) === n(b);
+    }
+
+    function isPending(s) { return typeof s === 'string' && s.trim() === PENDING; }
+    function isErrText(s) { return typeof s === 'string' && s.trim().startsWith('⚠️'); }
+
+    function normalizeCode(raw) {
+      let c = String(raw || '').toLowerCase().trim();
+      if (!c) return '';
+      c = c.split(/[-_]/)[0];
+      return c;
+    }
+
+    function entryCode(item) {
+      if (!item) return '';
+      if (item.langCode) return normalizeCode(item.langCode);
+      if (item.lang && LOCALE_TO_CODE[item.lang]) return LOCALE_TO_CODE[item.lang];
+      return normalizeCode(item.lang);
+    }
+
+    function entryLabel(item) {
+      if (!item) return '';
+      return item.langLabel || LANG_NAMES[item.lang] || CODE_LABELS[entryCode(item)] || (item.lang ? String(item.lang).toUpperCase() : '');
+    }
+
+    function labelToCode(label) {
+      if (!label) return '';
+      for (const k in LOCALE_TO_CODE) { if (LANG_NAMES[k] === label) return LOCALE_TO_CODE[k]; }
+      for (const k in CODE_LABELS) { if (CODE_LABELS[k] === label) return k; }
+      return '';
+    }
+
+    // Translation state for a target language ('ko' | 'en'), backward-compatible with v1.0/v1.1 entries
+    function translationOf(item, target) {
+      const raw = typeof item[target] === 'string' ? item[target].trim() : '';
+      if (isErrText(raw)) return { text: '', err: raw, pending: false };
+      if (isPending(raw)) return { text: '', err: '', pending: true };
+      if (raw) return { text: raw, err: '', pending: false };
+      if (entryCode(item) === target) return { text: String(item.orig || '').trim(), err: '', pending: false };
+      return { text: '', err: '', pending: false };
+    }
+
+    function computeDetectedLangs(session) {
+      const out = [];
+      if (!session || !Array.isArray(session.entries)) return out;
+      session.entries.forEach(e => {
+        const l = entryLabel(e);
+        if (l && out.indexOf(l) < 0) out.push(l);
+      });
+      return out;
+    }
+
+    function sessionDetectedLangs(session) {
+      if (!session) return [];
+      if (Array.isArray(session.detectedLangs) && session.detectedLangs.length) return session.detectedLangs;
+      return computeDetectedLangs(session);
+    }
+
+    function parseJsonLoose(text) {
+      let t = String(text || '').trim();
+      if (!t) throw new Error('빈 응답');
+      t = t.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+      const first = t.indexOf('{');
+      const last = t.lastIndexOf('}');
+      if (first >= 0 && last > first) t = t.slice(first, last + 1);
+      return JSON.parse(t);
+    }
+
+    function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const s = String(reader.result || '');
+          const i = s.indexOf(',');
+          resolve(i >= 0 ? s.slice(i + 1) : '');
+        };
+        reader.onerror = () => reject(new Error('오디오 변환 실패'));
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    // ------------------------------------------------------------------
+    // Session persistence
+    // ------------------------------------------------------------------
     function loadCurrentSession() {
       try {
         const s = JSON.parse(localStorage.getItem(LS_CURRENT) || 'null');
         if (s && Array.isArray(s.entries)) return s;
       } catch (_) {}
-      return { id: String(Date.now()), title: '', lang: 'en-US', entries: [], summary: '' };
+      return { id: String(Date.now()), title: '', lang: mode, entries: [], summary: '' };
     }
 
     function saveCurrentSession() {
-      localStorage.setItem(LS_CURRENT, JSON.stringify(currentSession));
-    }
-
-    function renderEntries() {
-      if (!currentSession.entries.length) {
-        entriesEl.innerHTML = `<div class="empty">아직 기록된 문장이 없어요.<br/><b>크롬에서 화면을 켜 둔 채</b> 아래 <b>● 기록 시작</b>을 눌러 주세요.<br/>외국어를 들으면 원문과 한국어 번역이 실시간으로 쌓입니다.</div>`;
-        return;
-      }
-      entriesEl.innerHTML = '';
-      currentSession.entries.forEach(item => {
-        const card = document.createElement('div');
-        card.className = 'entry';
-        card.innerHTML = `<div class="entry-meta"><span>${item.time} · ${LANG_NAMES[item.lang] || ''}</span></div><div class="entry-orig"></div>`;
-        card.querySelector('.entry-orig').textContent = item.orig;
-        if (item.ko) {
-          const koDiv = document.createElement('div');
-          koDiv.className = 'entry-ko';
-          koDiv.textContent = item.ko;
-          card.appendChild(koDiv);
-        }
-        entriesEl.appendChild(card);
-      });
-      const pane = document.getElementById('pane-live');
-      pane.scrollTop = pane.scrollHeight;
-    }
-
-    function renderSummary() {
-      summaryOut.textContent = currentSession.summary || "아직 요약이 없습니다. 회의를 기록한 뒤 '✨ 지금 전체 요약하기'를 눌러 주세요.";
+      try { localStorage.setItem(LS_CURRENT, JSON.stringify(currentSession)); } catch (_) {}
     }
 
     function readHistory() {
@@ -644,201 +1046,704 @@
     }
 
     function archiveCurrentSession() {
-      if (!currentSession.entries.length) return;
+      if (!currentSession.entries || !currentSession.entries.length) return;
       if (!currentSession.title) currentSession.title = nowTitleStr();
+      currentSession.detectedLangs = computeDetectedLangs(currentSession);
       const hist = readHistory().filter(h => h.id !== currentSession.id);
       hist.unshift(currentSession);
-      localStorage.setItem(LS_HISTORY, JSON.stringify(hist.slice(0, 30)));
+      try { localStorage.setItem(LS_HISTORY, JSON.stringify(hist.slice(0, 30))); } catch (_) {}
       renderHistory();
     }
 
+    // ------------------------------------------------------------------
+    // Live view rendering
+    // ------------------------------------------------------------------
+    function renderLiveFilter() {
+      const langs = computeDetectedLangs(currentSession);
+      if (liveLangFilter !== ALL_FILTER && langs.indexOf(liveLangFilter) < 0) liveLangFilter = ALL_FILTER;
+      liveFilterBar.innerHTML = '';
+      if (!langs.length || (langs.length <= 1 && liveLangFilter === ALL_FILTER)) {
+        liveFilterBar.style.display = 'none';
+        return;
+      }
+      liveFilterBar.style.display = 'flex';
+      const counts = {};
+      currentSession.entries.forEach(e => { const l = entryLabel(e); counts[l] = (counts[l] || 0) + 1; });
+      [ALL_FILTER].concat(langs).forEach(l => {
+        const b = document.createElement('button');
+        b.className = 'filter-chip' + (liveLangFilter === l ? ' active' : '');
+        const code = labelToCode(l);
+        if (code) b.dataset.code = code;
+        b.textContent = l === ALL_FILTER ? `${ALL_FILTER} ${currentSession.entries.length}` : `${l} ${counts[l] || 0}`;
+        b.addEventListener('click', () => { liveLangFilter = l; renderEntries(); });
+        liveFilterBar.appendChild(b);
+      });
+    }
+
+    function addLine(card, cls, text, tag) {
+      const line = document.createElement('div');
+      line.className = 'entry-line ' + cls;
+      if (tag) {
+        const t = document.createElement('span');
+        t.className = 'line-tag';
+        t.textContent = tag;
+        line.appendChild(t);
+      }
+      const s = document.createElement('span');
+      s.className = 'line-text';
+      s.textContent = text;
+      line.appendChild(s);
+      card.appendChild(line);
+    }
+
+    function buildEntryCard(item) {
+      const card = document.createElement('div');
+      card.className = 'entry';
+
+      const meta = document.createElement('div');
+      meta.className = 'entry-meta';
+      const badge = document.createElement('span');
+      badge.className = 'entry-badge';
+      const code = entryCode(item);
+      const label = entryLabel(item);
+      if (code) badge.dataset.code = code;
+      badge.textContent = `${item.time || ''}${label ? ' · ' + label : ''}`;
+      meta.appendChild(badge);
+      card.appendChild(meta);
+
+      const orig = String(item.orig || '').trim();
+      const ko = translationOf(item, 'ko');
+      const en = translationOf(item, 'en');
+
+      if (viewLang === 'ko') {
+        const main = ko.text || orig;
+        addLine(card, 'entry-main', main);
+        if (ko.pending) addLine(card, 'entry-sub pending', PENDING, '한국어 번역');
+        if (ko.err) addLine(card, 'entry-err', ko.err);
+        if (code !== 'ko' && orig && !sameText(orig, main)) addLine(card, 'entry-sub', orig, '원문');
+      } else if (viewLang === 'en') {
+        const main = en.text || orig;
+        addLine(card, 'entry-main', main);
+        if (en.pending) addLine(card, 'entry-sub pending', PENDING, 'English 번역');
+        if (en.err) addLine(card, 'entry-err', en.err);
+        if (code !== 'en' && orig && !sameText(orig, main)) addLine(card, 'entry-sub', orig, '원문');
+      } else {
+        addLine(card, 'entry-orig', orig, '원문');
+        if (ko.text && !sameText(ko.text, orig)) addLine(card, 'entry-ko', ko.text, '한국어');
+        if (en.text && !sameText(en.text, orig)) addLine(card, 'entry-en', en.text, 'English');
+        if (ko.pending) addLine(card, 'entry-ko pending', PENDING, '한국어');
+        if (en.pending) addLine(card, 'entry-en pending', PENDING, 'English');
+        if (ko.err) addLine(card, 'entry-err', ko.err);
+        if (en.err && en.err !== ko.err) addLine(card, 'entry-err', en.err);
+      }
+      return card;
+    }
+
+    function renderEntries() {
+      renderLiveFilter();
+      const all = currentSession.entries || [];
+      if (!all.length) {
+        entriesEl.innerHTML = `<div class="empty">아직 기록된 문장이 없어요.<br/><b>🌐 자동 감지</b>(기본)는 모든 언어를 알아듣고 <b>한국어·영어</b>로 번역해요.<br/>아래 <b>● 기록 시작</b>을 눌러 주세요.</div>`;
+        return;
+      }
+      const list = liveLangFilter === ALL_FILTER ? all : all.filter(e => entryLabel(e) === liveLangFilter);
+      entriesEl.innerHTML = '';
+      if (!list.length) {
+        const d = document.createElement('div');
+        d.className = 'empty';
+        d.textContent = `'${liveLangFilter}' 언어로 기록된 문장이 없어요. 위 필터에서 '전체'를 눌러 주세요.`;
+        entriesEl.appendChild(d);
+        return;
+      }
+      list.forEach(item => entriesEl.appendChild(buildEntryCard(item)));
+      const pane = document.getElementById('pane-live');
+      if (pane.classList.contains('active')) pane.scrollTop = pane.scrollHeight;
+    }
+
+    // ------------------------------------------------------------------
+    // Summary view
+    // ------------------------------------------------------------------
+    function renderSummary() {
+      if (currentSession.summary) {
+        summaryMeta.textContent = currentSession.summaryLang === 'en' ? 'English Summary' : '한국어 요약';
+      } else {
+        summaryMeta.textContent = '';
+      }
+      summaryOut.textContent = currentSession.summary || "아직 요약이 없습니다. 회의를 기록한 뒤 '✨ 한국어 요약' 또는 '✨ English Summary'를 눌러 주세요.";
+    }
+
+    // ------------------------------------------------------------------
+    // History view
+    // ------------------------------------------------------------------
+    function previewLineSpecs(item, view) {
+      const orig = String(item.orig || '').trim();
+      const code = entryCode(item);
+      const ko = translationOf(item, 'ko');
+      const en = translationOf(item, 'en');
+      const specs = [];
+      if (view === 'ko') {
+        const main = ko.text || orig;
+        specs.push({ cls: 'hp-main', text: main });
+        if (code !== 'ko' && orig && !sameText(orig, main)) specs.push({ cls: 'hp-sub', tag: '원문', text: orig });
+        if (ko.pending) specs.push({ cls: 'hp-sub pending', tag: '한국어', text: PENDING });
+        if (ko.err) specs.push({ cls: 'hp-sub entry-err', text: ko.err });
+      } else if (view === 'en') {
+        const main = en.text || orig;
+        specs.push({ cls: 'hp-main', text: main });
+        if (code !== 'en' && orig && !sameText(orig, main)) specs.push({ cls: 'hp-sub', tag: '원문', text: orig });
+        if (en.pending) specs.push({ cls: 'hp-sub pending', tag: 'English', text: PENDING });
+        if (en.err) specs.push({ cls: 'hp-sub entry-err', text: en.err });
+      } else {
+        specs.push({ cls: 'hp-main hp-orig', text: orig });
+        if (ko.text && !sameText(ko.text, orig)) specs.push({ cls: 'hp-ko', tag: '한국어', text: ko.text });
+        if (en.text && !sameText(en.text, orig)) specs.push({ cls: 'hp-en', tag: 'English', text: en.text });
+        if (ko.pending) specs.push({ cls: 'hp-ko pending', tag: '한국어', text: PENDING });
+        if (en.pending) specs.push({ cls: 'hp-en pending', tag: 'English', text: PENDING });
+        if (ko.err) specs.push({ cls: 'hp-sub entry-err', text: ko.err });
+      }
+      return specs;
+    }
+
+    function buildHistPreview(entries, view, card) {
+      const prev = document.createElement('div');
+      prev.className = 'hist-preview';
+      if (!entries.length) return;
+      previewLineSpecs(entries[0], view).forEach(sp => {
+        const row = document.createElement('div');
+        row.className = 'hp-line ' + sp.cls;
+        if (sp.tag) {
+          const t = document.createElement('span');
+          t.className = 'line-tag';
+          t.textContent = sp.tag;
+          row.appendChild(t);
+        }
+        const s = document.createElement('span');
+        s.textContent = sp.text;
+        row.appendChild(s);
+        prev.appendChild(row);
+      });
+      if (entries.length > 1) {
+        const more = document.createElement('div');
+        more.className = 'hp-more';
+        more.textContent = `+ ${entries.length - 1}개 문장 더`;
+        prev.appendChild(more);
+      }
+      card.appendChild(prev);
+    }
+
+    function renderHistChips(allLangs, langCounts, totalNotes) {
+      histLangChips.innerHTML = '';
+      [ALL_FILTER].concat(allLangs).forEach(l => {
+        const b = document.createElement('button');
+        b.className = 'filter-chip' + (histLangFilter === l ? ' active' : '');
+        const code = labelToCode(l);
+        if (code) b.dataset.code = code;
+        if (l === ALL_FILTER) b.textContent = `${ALL_FILTER} ${totalNotes}`;
+        else b.textContent = langCounts[l] ? `${l} ${langCounts[l]}` : l;
+        b.addEventListener('click', () => { histLangFilter = l; renderHistory(); });
+        histLangChips.appendChild(b);
+      });
+    }
+
+    function buildHistCard(h) {
+      const entriesAll = Array.isArray(h.entries) ? h.entries : [];
+      const langs = sessionDetectedLangs(h);
+      const filtered = histLangFilter === ALL_FILTER ? entriesAll : entriesAll.filter(e => entryLabel(e) === histLangFilter);
+
+      const card = document.createElement('div');
+      card.className = 'hist-card';
+
+      const top = document.createElement('div');
+      top.className = 'hist-top';
+      const title = document.createElement('div');
+      title.className = 'hist-title';
+      title.textContent = h.title || '기록 노트';
+      const btns = document.createElement('div');
+      btns.className = 'hist-btns';
+
+      const openB = document.createElement('button');
+      openB.className = 'mini-btn primary';
+      openB.textContent = '열기';
+      openB.addEventListener('click', () => openHistorySession(h));
+
+      const copyB = document.createElement('button');
+      copyB.className = 'mini-btn';
+      copyB.textContent = '복사';
+      copyB.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(buildExportText(h, viewLang, histLangFilter));
+          showToast(`복사 완료 · ${VIEW_LABELS[viewLang]}${histLangFilter !== ALL_FILTER ? ' · ' + histLangFilter : ''}`);
+        } catch (_) {
+          showToast('복사 실패 — 노트를 열고 .txt 저장을 이용해 주세요');
+        }
+      });
+
+      const delB = document.createElement('button');
+      delB.className = 'mini-btn danger';
+      delB.textContent = '삭제';
+      delB.addEventListener('click', () => {
+        const next = readHistory().filter(x => x.id !== h.id);
+        try { localStorage.setItem(LS_HISTORY, JSON.stringify(next)); } catch (_) {}
+        renderHistory();
+        showToast('노트를 삭제했어요');
+      });
+
+      btns.append(openB, copyB, delB);
+      top.append(title, btns);
+      card.appendChild(top);
+
+      if (langs.length) {
+        const badges = document.createElement('div');
+        badges.className = 'hist-badges';
+        langs.forEach(l => {
+          const s = document.createElement('span');
+          s.className = 'lang-pill' + (histLangFilter === l ? ' active' : '');
+          const code = labelToCode(l);
+          if (code) s.dataset.code = code;
+          s.textContent = l;
+          badges.appendChild(s);
+        });
+        card.appendChild(badges);
+      }
+
+      const sub = document.createElement('div');
+      sub.className = 'hist-sub';
+      const countTxt = histLangFilter === ALL_FILTER ? `${entriesAll.length}개 문장` : `${filtered.length}개 문장 (전체 ${entriesAll.length}개)`;
+      sub.textContent = `${countTxt}${h.summary ? ' · 요약 있음' : ''}`;
+      card.appendChild(sub);
+
+      if (filtered.length) {
+        buildHistPreview(filtered, viewLang, card);
+      } else {
+        const d = document.createElement('div');
+        d.className = 'hist-sub';
+        d.textContent = `'${histLangFilter}' 문장이 없어요`;
+        card.appendChild(d);
+      }
+      return card;
+    }
+
     function renderHistory() {
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewLang));
       const hist = readHistory();
+      const allLangs = [];
+      const langCounts = {};
+      hist.forEach(h => sessionDetectedLangs(h).forEach(l => {
+        if (allLangs.indexOf(l) < 0) allLangs.push(l);
+        langCounts[l] = (langCounts[l] || 0) + 1;
+      }));
+      sessionDetectedLangs(currentSession).forEach(l => { if (allLangs.indexOf(l) < 0) allLangs.push(l); });
+      if (histLangFilter !== ALL_FILTER && allLangs.indexOf(histLangFilter) < 0) histLangFilter = ALL_FILTER;
+      renderHistChips(allLangs, langCounts, hist.length);
+
       if (!hist.length) {
         historyList.innerHTML = `<div class="empty">저장된 지난 기록이 없습니다.<br/>기록을 마치고 '새로 쓰기'를 누르면 이곳에 자동 보관됩니다.</div>`;
         return;
       }
+      const visible = hist.filter(h => histLangFilter === ALL_FILTER || sessionDetectedLangs(h).indexOf(histLangFilter) >= 0);
       historyList.innerHTML = '';
-      hist.forEach(h => {
-        const row = document.createElement('div');
-        row.className = 'hist-item';
-        const info = document.createElement('div');
-        info.className = 'hist-info';
-        info.innerHTML = `<div class="hist-title"></div><div class="hist-sub">${h.entries.length}개 문장 ${h.summary ? '· 요약 있음' : ''}</div>`;
-        info.querySelector('.hist-title').textContent = h.title || '기록 노트';
-        const btns = document.createElement('div');
-        btns.style.display = 'flex';
-        btns.style.gap = '6px';
-        const openB = document.createElement('button');
-        openB.className = 'btn-sec';
-        openB.textContent = '열기';
-        openB.onclick = () => {
-          archiveCurrentSession();
-          currentSession = h;
-          saveCurrentSession();
-          renderEntries();
-          renderSummary();
-          switchTab('live');
-          showToast('노트를 불러왔어요');
-        };
-        const delB = document.createElement('button');
-        delB.className = 'btn-sec';
-        delB.textContent = '삭제';
-        delB.onclick = () => {
-          const next = readHistory().filter(x => x.id !== h.id);
-          localStorage.setItem(LS_HISTORY, JSON.stringify(next));
-          renderHistory();
-        };
-        btns.appendChild(openB);
-        btns.appendChild(delB);
-        row.appendChild(info);
-        row.appendChild(btns);
-        historyList.appendChild(row);
-      });
+      if (!visible.length) {
+        const d = document.createElement('div');
+        d.className = 'empty';
+        d.textContent = `'${histLangFilter}' 언어가 담긴 저장 노트가 없어요. 위에서 '전체'를 눌러 주세요.`;
+        historyList.appendChild(d);
+        return;
+      }
+      visible.forEach(h => historyList.appendChild(buildHistCard(h)));
     }
 
+    function openHistorySession(h) {
+      if (recording) stopRecording();
+      if (currentSession.id !== h.id) archiveCurrentSession();
+      const fresh = readHistory().find(x => x.id === h.id);
+      if (!fresh) { showToast('노트를 찾을 수 없어요'); return; }
+      currentSession = fresh;
+      if (!Array.isArray(currentSession.detectedLangs) || !currentSession.detectedLangs.length) {
+        currentSession.detectedLangs = computeDetectedLangs(currentSession);
+      }
+      liveLangFilter = histLangFilter === ALL_FILTER ? ALL_FILTER : histLangFilter;
+      elapsedSec = 0;
+      timerEl.textContent = '00:00';
+      saveCurrentSession();
+      renderEntries();
+      renderSummary();
+      switchTab('live');
+      showToast(histLangFilter === ALL_FILTER ? '노트를 불러왔어요' : `노트를 불러왔어요 · ${histLangFilter}만 보기`);
+    }
+
+    // ------------------------------------------------------------------
+    // View language toggle
+    // ------------------------------------------------------------------
+    function setViewLang(v) {
+      if (VIEWS.indexOf(v) < 0) v = 'both';
+      viewLang = v;
+      try { localStorage.setItem(LS_VIEW, v); } catch (_) {}
+      document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+      renderEntries();
+      if (document.getElementById('pane-history').classList.contains('active')) renderHistory();
+    }
+
+    // ------------------------------------------------------------------
+    // Gemini calls
+    // ------------------------------------------------------------------
     async function callGeminiText(prompt) {
       if (!apiKey.trim()) throw new Error('Gemini API 키가 비어 있어요 (⚙️ 설정에서 입력)');
-      const tryModels = [model, ...FALLBACK_MODELS.filter(m => m !== model)];
+      const tryModels = [model].concat(FALLBACK_MODELS.filter(m => m !== model));
       let lastErr = '';
       for (const m of tryModels) {
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), 60000);
         try {
           const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
           const res = await fetch(endpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: ctrl.signal,
             body: JSON.stringify({
               contents: [{ role: 'user', parts: [{ text: prompt }] }],
               generationConfig: { temperature: 0.2 }
             })
           });
-          if (!res.ok) {
-            lastErr = `${m} HTTP ${res.status}`;
-            continue;
-          }
+          if (!res.ok) { lastErr = `${m} HTTP ${res.status}`; continue; }
           const data = await res.json();
-          const text = (data?.candidates?.[0]?.content?.parts?.[0]?.text || '').trim();
+          const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
+            .map(p => p.text || '').join('').trim();
           if (text) {
             if (m !== model) {
               model = m;
-              localStorage.setItem(LS_MODEL, model);
+              try { localStorage.setItem(LS_MODEL, model); } catch (_) {}
             }
             return text;
           }
+          lastErr = `${m} 빈 응답`;
         } catch (err) {
-          lastErr = err.message;
+          lastErr = (err && err.name === 'AbortError') ? `${m} 시간 초과` : ((err && err.message) || String(err));
+        } finally {
+          clearTimeout(tm);
         }
       }
       throw new Error(lastErr || '응답 없음');
     }
 
+    async function callGeminiAudio(base64, mimeType, prompt) {
+      if (!apiKey.trim()) throw new Error('Gemini API 키가 비어 있어요 (⚙️ 설정에서 입력)');
+      const tryModels = [model].concat(FALLBACK_MODELS.filter(m => m !== model));
+      let lastErr = '';
+      for (const m of tryModels) {
+        const ctrl = new AbortController();
+        const tm = setTimeout(() => ctrl.abort(), 45000);
+        try {
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+          const res = await fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: ctrl.signal,
+            body: JSON.stringify({
+              contents: [{
+                role: 'user',
+                parts: [
+                  { inlineData: { mimeType: mimeType, data: base64 } },
+                  { text: prompt }
+                ]
+              }],
+              generationConfig: { temperature: 0.1 }
+            })
+          });
+          if (!res.ok) {
+            let detail = '';
+            try { const j = await res.json(); detail = (j && j.error && j.error.message) || ''; } catch (_) {}
+            lastErr = `${m} HTTP ${res.status}${detail ? ' · ' + String(detail).slice(0, 70) : ''}`;
+            continue;
+          }
+          const data = await res.json();
+          const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
+            .map(p => p.text || '').join('').trim();
+          if (text) {
+            if (m !== model) {
+              model = m;
+              try { localStorage.setItem(LS_MODEL, model); } catch (_) {}
+            }
+            return text;
+          }
+          lastErr = `${m} 빈 응답`;
+        } catch (err) {
+          lastErr = (err && err.name === 'AbortError') ? `${m} 시간 초과` : ((err && err.message) || String(err));
+        } finally {
+          clearTimeout(tm);
+        }
+      }
+      throw new Error(lastErr || '응답 없음');
+    }
+
+    // ------------------------------------------------------------------
+    // Manual (SpeechRecognition) translation into ko + en
+    // ------------------------------------------------------------------
     async function translateEntry(entry) {
-      if (!autoTrans || entry.lang === 'ko-KR') return;
+      if (!autoTrans) return;
+      const code = entryCode(entry);
+      const needKo = code !== 'ko';
+      const needEn = code !== 'en';
+      if (!needKo && !needEn) return;
       if (!apiKey.trim()) {
-        entry.ko = '⚠️ ⚙️ 설정에서 Gemini API 키를 넣으면 한국어 번역이 켜집니다';
+        if (needKo) entry.ko = '⚠️ ⚙️ 설정에서 Gemini API 키를 넣으면 한국어 번역이 켜집니다';
+        if (needEn) entry.en = '⚠️ ⚙️ 설정에서 Gemini API 키를 넣으면 영어 번역이 켜집니다';
         renderEntries();
+        archiveCurrentSession();
         return;
       }
-      entry.ko = '번역 중…';
+      if (needKo && !entry.ko) entry.ko = PENDING;
+      if (needEn && !entry.en) entry.en = PENDING;
       renderEntries();
       try {
-        const ko = await callGeminiText(`Translate the following spoken sentence into natural Korean only. Do not add notes or quotes:\n${entry.orig}`);
-        entry.ko = ko || '';
+        if (needKo && needEn) {
+          const raw = await callGeminiText(`Translate the following spoken sentence into both natural Korean and natural English. Return strict JSON only, with no markdown and no explanation: {"ko": "...", "en": "..."}\n\nSentence: ${entry.orig}`);
+          let obj = null;
+          try { obj = parseJsonLoose(raw); } catch (_) {}
+          if (obj && (obj.ko || obj.en)) {
+            if (obj.ko) entry.ko = String(obj.ko).trim();
+            if (obj.en) entry.en = String(obj.en).trim();
+          } else {
+            if (entry.ko === PENDING) entry.ko = raw || '';
+            if (entry.en === PENDING) entry.en = '';
+          }
+        } else if (needKo) {
+          const ko = await callGeminiText(`Translate the following spoken sentence into natural Korean only. Do not add notes or quotes:\n${entry.orig}`);
+          entry.ko = ko || entry.ko;
+        } else if (needEn) {
+          const en = await callGeminiText(`Translate the following spoken sentence into natural English only. Do not add notes or quotes:\n${entry.orig}`);
+          entry.en = en || entry.en;
+        }
       } catch (err) {
-        entry.ko = `⚠️ 번역 실패: ${err.message}`;
+        const msg = `⚠️ 번역 실패: ${err.message}`;
+        if (needKo && (!entry.ko || entry.ko === PENDING)) entry.ko = msg;
+        if (needEn && (!entry.en || entry.en === PENDING)) entry.en = msg;
       }
       saveCurrentSession();
       renderEntries();
+      archiveCurrentSession();
     }
 
-    async function runSummary() {
-      if (!currentSession.entries.length) {
-        showToast('요약할 기록이 아직 없어요');
-        return;
-      }
-      switchTab('summary');
-      if (!apiKey.trim()) {
-        summaryOut.textContent = '⚙️ 설정에서 무료 Gemini API 키를 입력하면 AI 요약·액션 아이템 정리를 바로 쓸 수 있어요.';
-        return;
-      }
-      summaryOut.textContent = '✨ 전체 내용을 분석하고 요약하는 중입니다…';
-      const transcript = currentSession.entries.map(e => `[${e.time}] ${e.orig}${e.ko ? `\n(번역) ${e.ko}` : ''}`).join('\n');
-      const prompt = `다음은 실시간으로 기록한 회의/수업 음성 전사본입니다. 아래 형식에 맞춰 깔끔한 한국어로 정리해 주세요:
+    // ------------------------------------------------------------------
+    // Auto-detect (MediaRecorder -> Gemini audio) engine
+    // ------------------------------------------------------------------
+    const AUTO_PROMPT = `You are an automatic spoken-language detector, transcriber and translator for live speech.
+Listen to this short audio segment. The speaker may speak ANY language (for example English, Korean, Japanese, Chinese, Malay, Vietnamese, Spanish, French, German, Thai, Indonesian and so on).
 
-1. 한 줄 핵심 요약
-2. 주요 논의 내용 (불릿 3~6개)
-3. 결정 사항 및 확인된 숫자/일정
-4. 할 일 (Action Items)
-5. 기억할 핵심 외국어 표현 3개 (원어 + 뜻)
+Rules:
+- If the audio is silent, has no clear speech, or is only noise or music, return ONLY this JSON: {"skip": true}
+- Otherwise return ONLY this JSON, with no markdown, no code fences and no explanation:
+{"skip": false, "langCode": "<lowercase ISO 639-1 code of the dominant spoken language, e.g. en, ko, ja, zh, ms, vi, es, fr, de, th, id>", "langLabel": "<natural Korean name of that language, e.g. 영어, 한국어, 일본어, 중국어, 말레이어>", "orig": "<verbatim transcription in the spoken language>", "ko": "<natural Korean translation of orig>", "en": "<natural English translation of orig>"}
 
-[전사본]
-${transcript}`;
+Translation rules:
+- If the spoken language is English: "en" must be exactly the transcription (same as orig), and "ko" is its Korean translation.
+- If the spoken language is Korean: "ko" must be exactly the transcription (same as orig), and "en" is its English translation.
+- For any other language: orig is the verbatim transcription; ko and en are translations.
+- If several languages are mixed in the segment, use the dominant language for langCode/langLabel and translate the whole meaning faithfully.
+- Never return anything except the JSON object.`;
+
+    function pickRecorderMime() {
+      if (!window.MediaRecorder || typeof MediaRecorder.isTypeSupported !== 'function') return '';
+      const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
+      for (const c of candidates) {
+        try { if (MediaRecorder.isTypeSupported(c)) return c; } catch (_) {}
+      }
+      return '';
+    }
+
+    function setAutoStatus(kind) {
+      if (!recording || mode !== 'auto') return;
+      liveLabel.textContent = kind === 'busy' ? '⏳ 음성 인식·번역 중…' : '● 모든 언어 자동 감지 중… (AI 분석)';
+    }
+
+    function releaseMediaStream() {
+      if (mediaStream) {
+        try { mediaStream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        mediaStream = null;
+      }
+    }
+
+    function forceStopAuto() {
+      if (autoCycleTimer) { clearTimeout(autoCycleTimer); autoCycleTimer = null; }
+      if (mediaRecorder) {
+        const mr = mediaRecorder;
+        mediaRecorder = null;
+        mr.onstop = null; mr.ondataavailable = null; mr.onerror = null;
+        try { if (mr.state !== 'inactive') mr.stop(); } catch (_) {}
+      }
+      releaseMediaStream();
+    }
+
+    function startAutoCycle() {
+      if (!recording || mode !== 'auto') return;
+      if (!mediaStream || !window.MediaRecorder) return;
+      let mr;
+      const mime = pickRecorderMime();
       try {
-        const text = await callGeminiText(prompt);
-        currentSession.summary = text || '요약 결과가 비어 있습니다.';
-        saveCurrentSession();
-        archiveCurrentSession();
-        renderSummary();
-        showToast('AI 요약 완료!');
+        mr = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream);
       } catch (err) {
-        summaryOut.textContent = `요약 중 오류가 발생했어요 (${err.message}). API 키나 모델을 확인해 주세요.`;
-      }
-    }
-
-    function buildExportText() {
-      const head = `=== ${currentSession.title || nowTitleStr()} ===\n`;
-      const sum = currentSession.summary ? `\n[AI 요약]\n${currentSession.summary}\n` : '';
-      const body = currentSession.entries.map(e => `[${e.time}] ${e.orig}${e.ko ? `\n  → ${e.ko}` : ''}`).join('\n\n');
-      return `${head}${sum}\n[전체 기록]\n${body}\n`;
-    }
-
-    async function requestWakeLock() {
-      try {
-        if ('wakeLock' in navigator) {
-          wakeLock = await navigator.wakeLock.request('screen');
-          wakeBadge.style.display = 'inline-block';
-          wakeLock.addEventListener('release', () => { wakeBadge.style.display = 'none'; });
+        try { mr = new MediaRecorder(mediaStream); }
+        catch (err2) {
+          liveLabel.textContent = `⚠️ 녹음 시작 실패: ${(err2 && err2.message) || (err2 && err2.name) || 'error'}`;
+          return;
         }
-      } catch (_) {}
-    }
-
-    function releaseWakeLock() {
-      if (wakeLock) {
-        try { wakeLock.release(); } catch (_) {}
-        wakeLock = null;
       }
-      wakeBadge.style.display = 'none';
+      mediaRecorder = mr;
+      const chunks = [];
+      mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+      mr.onerror = (ev) => {
+        const nm = (ev && ev.error && ev.error.name) || 'unknown';
+        if (recording && mode === 'auto') liveLabel.textContent = `⚠️ 녹음 오류: ${nm}`;
+      };
+      mr.onstop = () => {
+        if (mediaRecorder !== mr) return;
+        mediaRecorder = null;
+        if (autoCycleTimer) { clearTimeout(autoCycleTimer); autoCycleTimer = null; }
+        const type = mr.mimeType || mime || 'audio/webm';
+        const blob = new Blob(chunks, { type: type });
+        if (recording && mode === 'auto') startAutoCycle();
+        else releaseMediaStream();
+        if (blob.size >= MIN_BLOB_BYTES) enqueueAutoBlob(blob);
+      };
+      try { mr.start(); }
+      catch (err) {
+        mediaRecorder = null;
+        liveLabel.textContent = `⚠️ 녹음 시작 실패: ${(err && err.message) || (err && err.name) || 'error'}`;
+        return;
+      }
+      // Clean ~5 s cycle: stop() flushes a complete, header-intact audio file, then a new recorder starts
+      autoCycleTimer = setTimeout(() => {
+        autoCycleTimer = null;
+        try { if (mr.state !== 'inactive') mr.stop(); } catch (_) {}
+      }, AUTO_CHUNK_MS);
     }
 
+    function enqueueAutoBlob(blob) {
+      autoQueue.push({ blob: blob, sessionId: currentSession.id, time: nowTimeStr() });
+      if (autoQueue.length > 6) autoQueue.splice(0, autoQueue.length - 6);
+      processAutoQueue();
+    }
+
+    async function processAutoQueue() {
+      if (autoProcessing) return;
+      autoProcessing = true;
+      while (autoQueue.length) {
+        const job = autoQueue.shift();
+        try {
+          if (job.sessionId !== currentSession.id) continue;
+          setAutoStatus('busy');
+          await handleAutoBlob(job.blob, job.sessionId, job.time);
+          autoLastError = '';
+        } catch (err) {
+          autoLastError = (err && err.message) ? err.message : String(err);
+          if (recording && mode === 'auto') liveLabel.textContent = `⚠️ 자동 감지 오류: ${autoLastError}`;
+          const now = Date.now();
+          if (now - autoErrorToastAt > 8000) {
+            autoErrorToastAt = now;
+            showToast(`자동 감지 오류: ${autoLastError}`);
+          }
+        }
+      }
+      autoProcessing = false;
+      if (recording && mode === 'auto' && !autoLastError) setAutoStatus('idle');
+    }
+
+    async function handleAutoBlob(blob, sessionId, capturedTime) {
+      if (!apiKey.trim()) throw new Error('Gemini API 키가 없어요 (⚙️ 설정에서 입력)');
+      const b64 = await blobToBase64(blob);
+      if (!b64) return;
+      const mime = String(blob.type || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+      const text = await callGeminiAudio(b64, mime, AUTO_PROMPT);
+      let obj;
+      try { obj = parseJsonLoose(text); } catch (_) { throw new Error('AI 응답을 해석하지 못했어요'); }
+      if (!obj || obj.skip === true) return;
+      const orig = String(obj.orig || '').trim();
+      if (!orig) return;
+      const code = normalizeCode(obj.langCode) || 'en';
+      const label = CODE_LABELS[code] || String(obj.langLabel || '').trim() || code.toUpperCase();
+      let ko = String(obj.ko || '').trim();
+      let en = String(obj.en || '').trim();
+      if (code === 'ko') ko = orig;
+      if (code === 'en') en = orig;
+      if (sessionId !== currentSession.id) return;
+      const entry = {
+        time: capturedTime || nowTimeStr(),
+        lang: CODE_TO_LOCALE[code] || code,
+        langCode: code,
+        langLabel: label,
+        orig: orig,
+        ko: ko,
+        en: en,
+        src: 'auto'
+      };
+      currentSession.entries.push(entry);
+      if (!currentSession.title) currentSession.title = nowTitleStr();
+      saveCurrentSession();
+      renderEntries();
+      archiveCurrentSession();
+      if (mode === 'auto') interimText.textContent = orig;
+    }
+
+    async function startAutoEngine() {
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+      } catch (err) {
+        recording = false;
+        clearInterval(timerId); timerId = null;
+        setRecordingUI(false);
+        releaseWakeLock();
+        liveLabel.textContent = `⚠️ 마이크를 열지 못했어요 (${(err && err.name) || 'error'}) — 주소창 왼쪽 설정에서 마이크를 허용해 주세요.`;
+        showToast('마이크 권한을 허용해 주세요');
+        return;
+      }
+      if (!recording || mode !== 'auto') { releaseMediaStream(); return; }
+      autoLastError = '';
+      liveLabel.textContent = '● 모든 언어 자동 감지 중… (AI 분석)';
+      startAutoCycle();
+    }
+
+    // ------------------------------------------------------------------
+    // Manual SpeechRecognition loop
+    // ------------------------------------------------------------------
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     function startRecognitionLoop() {
-      if (!recording || !SpeechRec) return;
+      if (!recording || mode === 'auto' || !SpeechRec) return;
+      const locale = mode;
       if (recognition) {
         try { recognition.onend = null; recognition.stop(); } catch (_) {}
         recognition = null;
       }
       recognition = new SpeechRec();
-      recognition.lang = lang;
+      recognition.lang = locale;
       // continuous=false + fast auto-restart is far more reliable on Android Chrome!
       recognition.continuous = false;
       recognition.interimResults = true;
       recognition.maxAlternatives = 1;
 
       recognition.onstart = () => {
-        liveLabel.textContent = `● ${LANG_NAMES[lang]} 듣는 중… (번역 ${autoTrans && apiKey.trim() ? 'ON' : 'OFF · 키 필요'})`;
+        liveLabel.textContent = `● ${LANG_NAMES[locale]} 듣는 중… (한·영 번역 ${autoTrans && apiKey.trim() ? 'ON' : 'OFF · 키 필요'})`;
       };
 
       recognition.onresult = (e) => {
         let interim = '';
         for (let i = e.resultIndex; i < e.results.length; i++) {
-          const t = (e.results[i][0]?.transcript || '').trim();
+          const t = (e.results[i][0] && e.results[i][0].transcript || '').trim();
           if (e.results[i].isFinal && t) {
-            const entry = { time: nowTimeStr(), lang, orig: t, ko: '' };
+            const code = LOCALE_TO_CODE[locale] || normalizeCode(locale);
+            const entry = {
+              time: nowTimeStr(),
+              lang: locale,
+              langCode: code,
+              langLabel: LANG_NAMES[locale] || CODE_LABELS[code] || locale,
+              orig: t,
+              ko: code === 'ko' ? t : '',
+              en: code === 'en' ? t : ''
+            };
             currentSession.entries.push(entry);
             if (!currentSession.title) currentSession.title = nowTitleStr();
             saveCurrentSession();
             renderEntries();
+            archiveCurrentSession();
             translateEntry(entry);
           } else {
             interim += t + ' ';
@@ -864,9 +1769,10 @@ ${transcript}`;
       };
 
       recognition.onend = () => {
-        if (recording) {
+        recognition = null;
+        if (recording && mode !== 'auto') {
           setTimeout(() => {
-            if (recording) startRecognitionLoop();
+            if (recording && mode !== 'auto') startRecognitionLoop();
           }, 150);
         }
       };
@@ -874,17 +1780,77 @@ ${transcript}`;
       try {
         recognition.start();
       } catch (err) {
-        liveLabel.textContent = `⚠️ 시작 오류: ${err.message}`;
+        liveLabel.textContent = `⚠️ 시작 오류: ${(err && err.message) || err}`;
       }
     }
 
+    // ------------------------------------------------------------------
+    // Recording lifecycle
+    // ------------------------------------------------------------------
+    function setRecordingUI(on) {
+      recDot.classList.toggle('on', on);
+      recBtn.classList.toggle('recording', on);
+      recBtn.textContent = on ? '■ 기록 중지' : '● 기록 시작';
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        elapsedSec++;
+        timerEl.textContent = formatMMSS(elapsedSec);
+      }, 1000);
+    }
+
+    async function requestWakeLock() {
+      try {
+        if ('wakeLock' in navigator) {
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeBadge.style.display = 'inline-block';
+          wakeLock.addEventListener('release', () => { wakeBadge.style.display = 'none'; });
+        }
+      } catch (_) {}
+    }
+
+    function releaseWakeLock() {
+      if (wakeLock) {
+        try { wakeLock.release(); } catch (_) {}
+        wakeLock = null;
+      }
+      wakeBadge.style.display = 'none';
+    }
+
     async function startRecording() {
+      if (recording) return;
+      if (mode === 'auto') {
+        if (!apiKey.trim()) {
+          liveLabel.textContent = '⚠️ 🌐 자동 감지는 무료 Gemini API 키가 필요해요 — ⚙️ 설정에서 키를 넣거나 언어 칩(영어·일본어·중국어·한국어)을 선택해 주세요';
+          autoKeyHelp.style.display = 'block';
+          switchTab('live');
+          showToast('자동 감지에는 Gemini API 키가 필요해요');
+          return;
+        }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+          liveLabel.textContent = '⚠️ 이 브라우저는 자동 감지(녹음)를 지원하지 않아요 — Chrome(크롬)에서 열어 주세요';
+          showToast('크롬(Chrome) 브라우저에서 열어 주세요');
+          return;
+        }
+        autoKeyHelp.style.display = 'none';
+        autoLastError = '';
+        recording = true;
+        setRecordingUI(true);
+        requestWakeLock();
+        startTimer();
+        liveLabel.textContent = '● 모든 언어 자동 감지 중… (AI 분석)';
+        startAutoEngine();
+        return;
+      }
+
+      // Manual language mode (browser SpeechRecognition)
       if (!SpeechRec) {
-        liveLabel.textContent = '⚠️ 이 브라우저는 음성 인식을 지원하지 않아요 — Chrome(크롬)에서 열어 주세요';
+        liveLabel.textContent = '⚠️ 이 브라우저는 수동 음성 인식을 지원하지 않아요 — Chrome(크롬)에서 열어 주세요 (또는 🌐 자동 감지)';
         showToast('크롬(Chrome) 브라우저에서 열어 주세요');
         return;
       }
-      // Explicitly request mic permission first on Android Chrome
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
           const s = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -895,61 +1861,243 @@ ${transcript}`;
           return;
         }
       }
+      if (recording) return;
       recording = true;
-      recDot.classList.add('on');
-      recBtn.classList.add('recording');
-      recBtn.textContent = '■ 기록 중지';
-      liveLabel.textContent = `● ${LANG_NAMES[lang]} 연결 중… (번역 ${autoTrans && apiKey.trim() ? 'ON' : 'OFF · 키 필요'})`;
+      setRecordingUI(true);
       requestWakeLock();
-      timerId = setInterval(() => {
-        elapsedSec++;
-        timerEl.textContent = formatMMSS(elapsedSec);
-      }, 1000);
+      startTimer();
+      liveLabel.textContent = `● ${LANG_NAMES[mode]} 연결 중… (한·영 번역 ${autoTrans && apiKey.trim() ? 'ON' : 'OFF · 키 필요'})`;
       startRecognitionLoop();
     }
 
     function stopRecording() {
+      const wasAuto = mode === 'auto';
       recording = false;
       clearInterval(timerId);
       timerId = null;
       if (recognition) {
-        try { recognition.stop(); } catch (_) {}
+        const r = recognition;
         recognition = null;
+        r.onend = null; r.onresult = null; r.onerror = null;
+        try { r.stop(); } catch (_) {}
+      }
+      if (wasAuto) {
+        if (autoCycleTimer) { clearTimeout(autoCycleTimer); autoCycleTimer = null; }
+        if (mediaRecorder) {
+          try { if (mediaRecorder.state !== 'inactive') mediaRecorder.stop(); } catch (_) { releaseMediaStream(); }
+        } else {
+          releaseMediaStream();
+        }
       }
       interimText.textContent = '';
-      recDot.classList.remove('on');
-      recBtn.classList.remove('recording');
-      recBtn.textContent = '● 기록 시작';
+      setRecordingUI(false);
       liveLabel.textContent = '일시 정지됨 · 이어서 기록하거나 요약을 눌러 주세요';
       releaseWakeLock();
       archiveCurrentSession();
     }
 
+    function setMode(newMode) {
+      if (newMode !== 'auto' && !LANG_NAMES[newMode]) newMode = 'auto';
+      if (newMode === mode) return;
+      const wasRecording = recording;
+
+      if (wasRecording) {
+        if (mode === 'auto') forceStopAuto();
+        if (recognition) {
+          const r = recognition;
+          recognition = null;
+          r.onend = null; r.onresult = null; r.onerror = null;
+          try { r.stop(); } catch (_) {}
+        }
+      }
+
+      mode = newMode;
+      document.querySelectorAll('.lang-btn').forEach(x => x.classList.toggle('active', x.dataset.mode === mode));
+      autoKeyHelp.style.display = 'none';
+
+      if (wasRecording) {
+        if (mode === 'auto') {
+          if (!apiKey.trim()) {
+            recording = false;
+            clearInterval(timerId); timerId = null;
+            setRecordingUI(false);
+            releaseWakeLock();
+            liveLabel.textContent = '⚠️ 자동 감지에는 무료 Gemini API 키가 필요해요 — ⚙️ 설정에서 키를 넣어 주세요';
+            autoKeyHelp.style.display = 'block';
+            archiveCurrentSession();
+            showToast('자동 감지에는 Gemini API 키가 필요해요');
+            return;
+          }
+          liveLabel.textContent = '● 모든 언어 자동 감지 중… (AI 분석)';
+          startAutoEngine();
+        } else {
+          if (!SpeechRec) {
+            recording = false;
+            clearInterval(timerId); timerId = null;
+            setRecordingUI(false);
+            releaseWakeLock();
+            liveLabel.textContent = '⚠️ 이 브라우저는 수동 음성 인식을 지원하지 않아요 — Chrome(크롬)에서 열어 주세요';
+            archiveCurrentSession();
+            return;
+          }
+          liveLabel.textContent = `● ${LANG_NAMES[mode]} 듣는 중… (한·영 번역 ${autoTrans && apiKey.trim() ? 'ON' : 'OFF · 키 필요'})`;
+          startRecognitionLoop();
+        }
+      }
+
+      showToast(mode === 'auto' ? '🌐 모든 언어 자동 감지로 전환했어요' : `${LANG_NAMES[mode]} 인식으로 전환했어요`);
+    }
+
+    // ------------------------------------------------------------------
+    // Summary & export
+    // ------------------------------------------------------------------
+    function buildTranscript() {
+      return (currentSession.entries || []).map(e => {
+        const label = entryLabel(e);
+        const orig = String(e.orig || '').trim();
+        const ko = translationOf(e, 'ko').text;
+        const en = translationOf(e, 'en').text;
+        let s = `[${e.time || ''}] (${label}) ${orig}`;
+        if (ko && !sameText(ko, orig)) s += `\n  (한국어) ${ko}`;
+        if (en && !sameText(en, orig)) s += `\n  (English) ${en}`;
+        return s;
+      }).join('\n');
+    }
+
+    async function runSummary(langKey) {
+      const key = langKey === 'en' ? 'en' : 'ko';
+      if (!currentSession.entries.length) {
+        showToast('요약할 기록이 아직 없어요');
+        return;
+      }
+      switchTab('summary');
+      if (!apiKey.trim()) {
+        summaryOut.textContent = '⚙️ 설정에서 무료 Gemini API 키를 입력하면 AI 요약·액션 아이템 정리를 바로 쓸 수 있어요.';
+        return;
+      }
+      summaryOut.textContent = key === 'en'
+        ? '✨ Analyzing and summarizing the whole note in English…'
+        : '✨ 전체 내용을 분석하고 요약하는 중입니다…';
+      const transcript = buildTranscript();
+      const prompt = key === 'en'
+        ? `The following is a live transcript of a meeting or class that may be in several languages. Write a clean summary in English using exactly this structure:
+
+1. One-line key takeaway
+2. Main points (3-6 bullets)
+3. Decisions and confirmed numbers/dates
+4. Action items
+5. 3 key expressions in other languages (original expression + meaning in English)
+
+[Transcript]
+${transcript}`
+        : `다음은 실시간으로 기록한 회의/수업 음성 전사본입니다. 아래 형식에 맞춰 깔끔한 한국어로 정리해 주세요:
+
+1. 한 줄 핵심 요약
+2. 주요 논의 내용 (불릿 3~6개)
+3. 결정 사항 및 확인된 숫자/일정
+4. 할 일 (Action Items)
+5. 기억할 핵심 외국어 표현 3개 (원어 + 뜻)
+
+[전사본]
+${transcript}`;
+      try {
+        const text = await callGeminiText(prompt);
+        currentSession.summary = text || (key === 'en' ? 'Summary is empty.' : '요약 결과가 비어 있습니다.');
+        currentSession.summaryLang = key;
+        saveCurrentSession();
+        archiveCurrentSession();
+        renderSummary();
+        showToast(key === 'en' ? 'English summary done!' : 'AI 요약 완료!');
+      } catch (err) {
+        summaryOut.textContent = key === 'en'
+          ? `Summary failed (${err.message}). Check the API key or model.`
+          : `요약 중 오류가 발생했어요 (${err.message}). API 키나 모델을 확인해 주세요.`;
+      }
+    }
+
+    function formatEntryText(e, view) {
+      const label = entryLabel(e);
+      const orig = String(e.orig || '').trim();
+      const code = entryCode(e);
+      const ko = translationOf(e, 'ko');
+      const en = translationOf(e, 'en');
+      const meta = `[${e.time || ''}${label ? ' · ' + label : ''}]`;
+      if (view === 'ko') {
+        const main = ko.text || orig;
+        let out = `${meta} ${main}`;
+        if (ko.pending) out += `\n  (한국어 번역 중…)`;
+        if (ko.err) out += `\n  ${ko.err}`;
+        if (code !== 'ko' && orig && !sameText(orig, main)) out += `\n  (원문) ${orig}`;
+        return out;
+      }
+      if (view === 'en') {
+        const main = en.text || orig;
+        let out = `${meta} ${main}`;
+        if (en.pending) out += `\n  (English translating…)`;
+        if (en.err) out += `\n  ${en.err}`;
+        if (code !== 'en' && orig && !sameText(orig, main)) out += `\n  (원문) ${orig}`;
+        return out;
+      }
+      let out = `${meta} ${orig}`;
+      if (ko.text && !sameText(ko.text, orig)) out += `\n  한국어: ${ko.text}`;
+      if (en.text && !sameText(en.text, orig)) out += `\n  English: ${en.text}`;
+      if (ko.pending) out += `\n  한국어: (번역 중…)`;
+      if (en.pending) out += `\n  English: (translating…)`;
+      if (ko.err) out += `\n  ${ko.err}`;
+      if (en.err && en.err !== ko.err) out += `\n  ${en.err}`;
+      return out;
+    }
+
+    function buildExportText(session, view, filterLabel) {
+      const s = session || currentSession;
+      const v = VIEWS.indexOf(view) >= 0 ? view : viewLang;
+      const title = s.title || '기록 노트';
+      let entries = Array.isArray(s.entries) ? s.entries : [];
+      const langs = sessionDetectedLangs(s);
+      let shownLangs = langs;
+      if (filterLabel && filterLabel !== ALL_FILTER) {
+        entries = entries.filter(e => entryLabel(e) === filterLabel);
+        shownLangs = [filterLabel];
+      }
+      const head = `=== ${title} ===\n` +
+        (shownLangs.length ? `감지된 언어: ${shownLangs.join(', ')}\n` : '') +
+        `표시 언어: ${VIEW_LABELS[v]}\n`;
+      const sum = s.summary ? `\n[AI 요약${s.summaryLang === 'en' ? ' · English' : ''}]\n${s.summary}\n` : '';
+      const body = entries.map(e => formatEntryText(e, v)).join('\n\n');
+      return `${head}${sum}\n[전체 기록]\n${body}\n`;
+    }
+
+    // ------------------------------------------------------------------
+    // Tabs & wiring
+    // ------------------------------------------------------------------
     function switchTab(name) {
       document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
       document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id === `pane-${name}`));
+      const vb = document.getElementById('liveViewBar');
+      if (vb) vb.style.display = name === 'live' ? '' : 'none';
+      if (name === 'history') renderHistory();
     }
 
-    // Bindings
     recBtn.addEventListener('click', () => { if (recording) stopRecording(); else startRecording(); });
-    document.getElementById('footerSumBtn').addEventListener('click', runSummary);
-    document.getElementById('runSummaryBtn').addEventListener('click', runSummary);
+    document.getElementById('footerSumBtn').addEventListener('click', () => runSummary('ko'));
+    document.getElementById('runSummaryBtn').addEventListener('click', () => runSummary('ko'));
+    document.getElementById('runSummaryEnBtn').addEventListener('click', () => runSummary('en'));
 
     document.getElementById('copyAllBtn').addEventListener('click', async () => {
       try {
-        await navigator.clipboard.writeText(buildExportText());
-        showToast('전체 내용 복사 완료!');
+        await navigator.clipboard.writeText(buildExportText(currentSession, viewLang, ALL_FILTER));
+        showToast(`전체 내용 복사 완료 · ${VIEW_LABELS[viewLang]}`);
       } catch (_) {
         showToast('복사 실패 — .txt 저장을 이용해 주세요');
       }
     });
 
     document.getElementById('downloadBtn').addEventListener('click', () => {
-      const blob = new Blob([buildExportText()], { type: 'text/plain;charset=utf-8' });
+      const blob = new Blob([buildExportText(currentSession, viewLang, ALL_FILTER)], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `live-note-${new Date().toISOString().slice(0, 10)}.txt`;
+      a.download = `live-note-${new Date().toISOString().slice(0, 10)}-${viewLang}.txt`;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -957,7 +2105,8 @@ ${transcript}`;
     document.getElementById('newBtn').addEventListener('click', () => {
       if (recording) stopRecording();
       archiveCurrentSession();
-      currentSession = { id: String(Date.now()), title: '', lang, entries: [], summary: '' };
+      currentSession = { id: String(Date.now()), title: '', lang: mode, entries: [], summary: '', summaryLang: '' };
+      liveLangFilter = ALL_FILTER;
       elapsedSec = 0;
       timerEl.textContent = '00:00';
       saveCurrentSession();
@@ -968,45 +2117,55 @@ ${transcript}`;
     });
 
     document.querySelectorAll('.lang-btn').forEach(b => {
-      b.addEventListener('click', () => {
-        lang = b.dataset.lang;
-        document.querySelectorAll('.lang-btn').forEach(x => x.classList.toggle('active', x.dataset.lang === lang));
-        if (recording) {
-          try { recognition.stop(); } catch (_) {}
-          liveLabel.textContent = `● ${LANG_NAMES[lang]} 실시간 듣는 중…`;
-        }
-        showToast(`${LANG_NAMES[lang]} 인식으로 전환했어요`);
-      });
+      b.addEventListener('click', () => setMode(b.dataset.mode || 'auto'));
+    });
+
+    document.querySelectorAll('.view-btn').forEach(b => {
+      b.addEventListener('click', () => setViewLang(b.dataset.view));
     });
 
     document.querySelectorAll('.tab').forEach(t => {
       t.addEventListener('click', () => switchTab(t.dataset.tab));
     });
 
+    document.getElementById('autoKeyOpenSettings').addEventListener('click', openSettings);
+    document.getElementById('autoKeyUseManual').addEventListener('click', () => {
+      setMode('en-US');
+      showToast('영어를 선택했어요 — 상단에서 다른 언어로 바꿀 수 있어요');
+    });
+
     // Settings
     const settingsOverlay = document.getElementById('settingsOverlay');
-    document.getElementById('settingsBtn').addEventListener('click', () => {
+    function openSettings() {
       document.getElementById('apiKeyInput').value = apiKey;
       document.getElementById('modelSelect').value = model;
       document.getElementById('autoTransSelect').value = autoTrans ? 'on' : 'off';
       settingsOverlay.classList.add('open');
-    });
+    }
+    document.getElementById('settingsBtn').addEventListener('click', openSettings);
     document.getElementById('closeSettings').addEventListener('click', () => settingsOverlay.classList.remove('open'));
     settingsOverlay.addEventListener('click', (e) => { if (e.target === settingsOverlay) settingsOverlay.classList.remove('open'); });
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
       apiKey = document.getElementById('apiKeyInput').value.trim();
       model = document.getElementById('modelSelect').value;
       autoTrans = document.getElementById('autoTransSelect').value === 'on';
-      localStorage.setItem(LS_KEY, apiKey);
-      localStorage.setItem(LS_MODEL, model);
-      localStorage.setItem(LS_TRANS, autoTrans ? 'on' : 'off');
+      try {
+        localStorage.setItem(LS_KEY, apiKey);
+        localStorage.setItem(LS_MODEL, model);
+        localStorage.setItem(LS_TRANS, autoTrans ? 'on' : 'off');
+      } catch (_) {}
       settingsOverlay.classList.remove('open');
-      showToast(apiKey ? '저장 완료 · 실시간 번역·요약 준비됨!' : '설정 저장 완료');
+      if (apiKey.trim()) autoKeyHelp.style.display = 'none';
+      showToast(apiKey ? '저장 완료 · 자동 감지·번역·요약 준비됨!' : '설정 저장 완료');
     });
 
+    // Initial paint
+    document.querySelectorAll('.lang-btn').forEach(x => x.classList.toggle('active', x.dataset.mode === mode));
+    document.querySelectorAll('.view-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewLang));
     renderEntries();
     renderSummary();
     renderHistory();
+    timerEl.textContent = formatMMSS(elapsedSec);
   </script>
 </body>
 </html>
