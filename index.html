@@ -315,6 +315,88 @@
       color: #fda4af;
     }
 
+    /* Live mic VAD meter row (v1.3) */
+    .mic-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 9px;
+      padding-bottom: 9px;
+      border-bottom: 1px dashed rgba(56, 189, 248, 0.22);
+    }
+
+    .mic-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #64748b;
+      flex-shrink: 0;
+      transition: background 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .mic-dot.speech {
+      background: #4ade80;
+      box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.22);
+    }
+
+    .mic-dot.busy {
+      background: #fbbf24;
+      box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.2);
+    }
+
+    .mic-status {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .mic-status.speech { color: #86efac; }
+    .mic-status.busy { color: #fde68a; }
+
+    .mic-meter {
+      position: relative;
+      flex: 1 1 70px;
+      min-width: 56px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(168, 198, 240, 0.14);
+      overflow: hidden;
+    }
+
+    .mic-meter-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      transition: width 80ms linear;
+    }
+
+    .mic-meter-thresh {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      left: 12%;
+      background: rgba(248, 250, 252, 0.55);
+      transition: left 200ms ease;
+    }
+
+    .mic-pending {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fde68a;
+      white-space: nowrap;
+    }
+
+    .mic-flush {
+      margin-left: auto;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      border-radius: 999px;
+    }
+
     /* Filter chips */
     .live-filter {
       display: flex;
@@ -712,7 +794,7 @@
       <div class="brand">
         <span class="rec-dot" id="recDot"></span>
         <span class="title">실시간 번역 · AI 노트</span>
-        <span class="ver">v1.2</span>
+        <span class="ver">v1.3</span>
         <span class="timer" id="timer">00:00</span>
       </div>
       <div class="head-actions">
@@ -750,6 +832,16 @@
     <!-- Live transcript -->
     <main class="pane active" id="pane-live">
       <div class="live-box">
+        <div class="mic-row" id="micRow">
+          <span class="mic-dot" id="micDot"></span>
+          <span class="mic-status" id="micStatus">🎙️ 대기(무음)</span>
+          <div class="mic-meter" id="micMeter" role="progressbar" aria-label="마이크 입력 세기" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="mic-meter-fill" id="micMeterFill"></div>
+            <div class="mic-meter-thresh" id="micMeterThresh"></div>
+          </div>
+          <span class="mic-pending" id="micPending" style="display:none;"></span>
+          <button class="mini-btn primary mic-flush" id="flushBtn" style="display:none;" title="지금까지 들은 문장을 바로 AI로 전송">⚡ 수동 즉시 전송</button>
+        </div>
         <div class="live-label" id="liveLabel">대기 중 · 아래 '기록 시작' 버튼을 눌러 주세요</div>
         <div class="live-text" id="interimText"></div>
         <div class="live-help" id="autoKeyHelp" style="display:none;">
@@ -832,8 +924,20 @@
         </select>
       </div>
 
+      <div class="field">
+        <label for="chunkModeSelect">문장 끊기 감도 (🌐 자동 감지 녹음)</label>
+        <select id="chunkModeSelect">
+          <option value="fast">빠른 반응 (최대 4.5초 · 0.6초 무음 시 전송)</option>
+          <option value="balanced" selected>균형 (최대 7초 · 0.75초 무음 시 전송)</option>
+          <option value="long">긴 문장·발표 (최대 10초 · 0.9초 무음 시 전송)</option>
+        </select>
+        <div class="hint">
+          말이 멈추면 그 앞부분까지만 잘라 바로 번역해요. 소음이 많은 곳에서는 <b>긴 문장·발표</b>가 안정적이고, 말이 빠른 대화는 <b>빠른 반응</b>이 좋아요. 무음 구간은 AI에 보내지 않아 무료 한도도 아껴요.
+        </div>
+      </div>
+
       <button class="btn-pri" id="saveSettingsBtn" style="width:100%;padding:12px;">저장하기</button>
-      <div class="hint" style="text-align:center;margin-top:10px;">실시간 번역 · AI 노트 v1.2</div>
+      <div class="hint" style="text-align:center;margin-top:10px;">실시간 번역 · AI 노트 v1.3</div>
     </div>
   </div>
 
@@ -856,9 +960,24 @@
     const VIEWS = ['ko', 'en', 'both'];
     const VIEW_LABELS = { ko: '한국어', en: '영어', both: '한국어+영어' };
     const PENDING = '번역 중…';
-    const AUTO_CHUNK_MS = 5000;
     const MIN_BLOB_BYTES = 2048;
     const ALL_FILTER = '전체';
+
+    // v1.3 smart silence-based segmentation (VAD) presets — keyed by localStorage livenotes_chunk_mode
+    const CHUNK_MODES = {
+      fast:     { maxChunkMs: 4500,  pauseMs: 600, label: '빠른 반응 (최대 4.5초 · 0.6초 무음 시 전송)' },
+      balanced: { maxChunkMs: 7000,  pauseMs: 750, label: '균형 (최대 7초 · 0.75초 무음 시 전송)' },
+      long:     { maxChunkMs: 10000, pauseMs: 900, label: '긴 문장·발표 (최대 10초 · 0.9초 무음 시 전송)' }
+    };
+    const VAD_TICK_MS = 80;
+    const MIN_SPEECH_MS = 160;
+    const MIN_SEGMENT_MS = 1600;
+    const CALIBRATE_MS = 400;
+    const IN_FLIGHT_LIMIT = 2;
+    const METER_FULL_SCALE = 0.18;
+    const SPEECH_MIN_THRESH = 0.022;
+    const SPEECH_MAX_THRESH = 0.12;
+    const AUTO_LIVE_TEXT = '● 모든 언어 자동 감지 중… (말이 끊기면 자동 전송)';
 
     const LS_KEY = 'livenotes_gemini_key';
     const LS_MODEL = 'livenotes_gemini_model';
@@ -866,11 +985,14 @@
     const LS_CURRENT = 'livenotes_current_session';
     const LS_HISTORY = 'livenotes_history';
     const LS_VIEW = 'livenotes_view_lang';
+    const LS_CHUNK_MODE = 'livenotes_chunk_mode';
 
     // Share Gemini API key saved on /silver/ (same origin myhoon76-svg.github.io!)
     let apiKey = localStorage.getItem(LS_KEY) || localStorage.getItem('nadia_gemini_key') || localStorage.getItem('nadia_api_key') || '';
     let model = localStorage.getItem(LS_MODEL) || localStorage.getItem('nadia_gemini_model') || 'gemini-3.5-flash-lite';
     let autoTrans = localStorage.getItem(LS_TRANS) !== 'off';
+    const savedChunkMode = localStorage.getItem(LS_CHUNK_MODE);
+    let chunkMode = (savedChunkMode && Object.prototype.hasOwnProperty.call(CHUNK_MODES, savedChunkMode)) ? savedChunkMode : 'balanced';
     const FALLBACK_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'];
 
     // Input mode: 'auto' (every language, Gemini audio) or a manual SpeechRecognition locale
@@ -885,12 +1007,29 @@
     let elapsedSec = 0;
     let timerId = null;
 
-    // Auto-detect (MediaRecorder) engine state
+    // Auto-detect (continuous MediaRecorder + VAD -> Gemini audio) engine state
     let mediaStream = null;
+    let activeSegment = null;
     let mediaRecorder = null;
-    let autoCycleTimer = null;
+    let audioCtx = null;
+    let analyser = null;
+    let analyserBuf = null;
+    let analyserByteBuf = null;
+    let vadAvailable = false;
+    let vadTimer = null;
+    let noiseFloor = 0.006;
+    let calibrating = false;
+    let calibSamples = [];
+    let calibStartAt = 0;
+    let lastLevel = 0;
+    let micSpeechNow = false;
+    // Ordered, concurrent (max 2 in flight) transcription jobs
     const autoQueue = [];
-    let autoProcessing = false;
+    const settledResults = new Map();
+    let activeJobs = 0;
+    let jobSeqCounter = 0;
+    let commitCursor = 1;
+    let orderEpoch = 1;
     let autoLastError = '';
     let autoErrorToastAt = 0;
 
@@ -910,6 +1049,13 @@
     const toastEl = document.getElementById('toast');
     const liveFilterBar = document.getElementById('liveFilterBar');
     const histLangChips = document.getElementById('histLangChips');
+    const micDot = document.getElementById('micDot');
+    const micStatus = document.getElementById('micStatus');
+    const micMeter = document.getElementById('micMeter');
+    const micMeterFill = document.getElementById('micMeterFill');
+    const micMeterThresh = document.getElementById('micMeterThresh');
+    const micPending = document.getElementById('micPending');
+    const flushBtn = document.getElementById('flushBtn');
 
     // ------------------------------------------------------------------
     // Small helpers
@@ -1358,6 +1504,7 @@
       const fresh = readHistory().find(x => x.id === h.id);
       if (!fresh) { showToast('노트를 찾을 수 없어요'); return; }
       currentSession = fresh;
+      resetAutoOrdering();
       if (!Array.isArray(currentSession.detectedLangs) || !currentSession.detectedLangs.length) {
         currentSession.detectedLangs = computeDetectedLangs(currentSession);
       }
@@ -1524,13 +1671,17 @@
     }
 
     // ------------------------------------------------------------------
-    // Auto-detect (MediaRecorder -> Gemini audio) engine
+    // Auto-detect (continuous MediaRecorder + VAD -> Gemini audio) engine
     // ------------------------------------------------------------------
-    const AUTO_PROMPT = `You are an automatic spoken-language detector, transcriber and translator for live speech.
-Listen to this short audio segment. The speaker may speak ANY language (for example English, Korean, Japanese, Chinese, Malay, Vietnamese, Spanish, French, German, Thai, Indonesian and so on).
+    const AUTO_PROMPT_BASE = `You are an automatic spoken-language detector, transcriber and translator for live speech.
+Listen to this SHORT audio clip. It contains the new speech captured just now. The speaker may speak ANY language (for example English, Korean, Japanese, Chinese, Malay, Vietnamese, Spanish, French, German, Thai, Indonesian and so on).
 
 Rules:
-- If the audio is silent, has no clear speech, or is only noise or music, return ONLY this JSON: {"skip": true}
+- Transcribe ONLY the new speech in this audio clip, faithfully, word for word.
+- If the audio is silent, has no clear speech, or is only noise, background music or distant chatter, return ONLY this JSON: {"skip": true}
+- Never hallucinate or invent words, music lyrics, greetings or filler that are not clearly spoken in this clip.
+- Normalize proper nouns, names, acronyms and domain terms you hear (maritime, shipbuilding, ship repair, shipyard, engineering and business English/Korean such as hull, dry dock, FPSO, LNG carrier, quotation, delivery, schedule) to their standard spelling.
+- Detect the dominant spoken language automatically.
 - Otherwise return ONLY this JSON, with no markdown, no code fences and no explanation:
 {"skip": false, "langCode": "<lowercase ISO 639-1 code of the dominant spoken language, e.g. en, ko, ja, zh, ms, vi, es, fr, de, th, id>", "langLabel": "<natural Korean name of that language, e.g. 영어, 한국어, 일본어, 중국어, 말레이어>", "orig": "<verbatim transcription in the spoken language>", "ko": "<natural Korean translation of orig>", "en": "<natural English translation of orig>"}
 
@@ -1550,11 +1701,154 @@ Translation rules:
       return '';
     }
 
-    function setAutoStatus(kind) {
-      if (!recording || mode !== 'auto') return;
-      liveLabel.textContent = kind === 'busy' ? '⏳ 음성 인식·번역 중…' : '● 모든 언어 자동 감지 중… (AI 분석)';
+    function currentChunkCfg() {
+      return CHUNK_MODES[chunkMode] || CHUNK_MODES.balanced;
     }
 
+    // Rolling context: the last 2 completed sentences of this session (read-only continuity hint)
+    function recentContextOrigs() {
+      const list = (currentSession.entries || []).filter(e => e && String(e.orig || '').trim() && !isPending(e.orig));
+      return list.slice(-2).map(e => String(e.orig).trim());
+    }
+
+    function buildAutoPrompt() {
+      const prev = recentContextOrigs();
+      if (!prev.length) return AUTO_PROMPT_BASE;
+      return AUTO_PROMPT_BASE +
+        `\n\nPrevious context (do NOT repeat these, use only for continuity of names/terms/grammar):\n` +
+        prev.map(s => `- ${s}`).join('\n') +
+        `\n\nRemember: transcribe ONLY the new speech in this audio clip. Do not repeat the previous context sentences.`;
+    }
+
+    function speechThreshold() {
+      return Math.max(SPEECH_MIN_THRESH, Math.min(SPEECH_MAX_THRESH, noiseFloor * 2.2 + 0.008));
+    }
+
+    function createRecorder(stream) {
+      const mime = pickRecorderMime();
+      const attempts = [];
+      if (mime) attempts.push({ mimeType: mime, audioBitsPerSecond: 32000 });
+      attempts.push({ audioBitsPerSecond: 32000 });
+      if (mime) attempts.push({ mimeType: mime });
+      attempts.push(null);
+      let lastErr = null;
+      for (const opts of attempts) {
+        try { return opts ? new MediaRecorder(stream, opts) : new MediaRecorder(stream); }
+        catch (err) { lastErr = err; }
+      }
+      throw lastErr || new Error('MediaRecorder 생성 실패');
+    }
+
+    // ---- Live mic level (AudioContext + AnalyserNode, safely guarded) ----
+    function closeAudioAnalysis() {
+      analyser = null;
+      analyserBuf = null;
+      analyserByteBuf = null;
+      vadAvailable = false;
+      calibrating = false;
+      if (audioCtx) {
+        try {
+          if (audioCtx.close) {
+            const p = audioCtx.close();
+            if (p && p.catch) p.catch(() => {});
+          }
+        } catch (_) {}
+        audioCtx = null;
+      }
+    }
+
+    function setupAudioAnalysis() {
+      closeAudioAnalysis();
+      noiseFloor = 0.006;
+      lastLevel = 0;
+      micSpeechNow = false;
+      calibSamples = [];
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC || !mediaStream) return;
+      try {
+        audioCtx = new AC();
+        const src = audioCtx.createMediaStreamSource(mediaStream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        analyser.smoothingTimeConstant = 0.2;
+        // Keep the graph running without playing the mic back to the speaker
+        const zeroGain = audioCtx.createGain();
+        zeroGain.gain.value = 0;
+        src.connect(analyser);
+        analyser.connect(zeroGain);
+        zeroGain.connect(audioCtx.destination);
+        if (analyser.getFloatTimeDomainData) analyserBuf = new Float32Array(analyser.fftSize);
+        else if (analyser.getByteTimeDomainData) analyserByteBuf = new Uint8Array(analyser.fftSize);
+        else { closeAudioAnalysis(); return; }
+        try {
+          if (audioCtx.resume) {
+            const p = audioCtx.resume();
+            if (p && p.catch) p.catch(() => {});
+          }
+        } catch (_) {}
+        vadAvailable = true;
+        calibrating = true;
+        calibStartAt = Date.now();
+      } catch (_) {
+        closeAudioAnalysis();
+      }
+    }
+
+    function readMicRms() {
+      if (!analyser) return 0;
+      try {
+        if (analyserBuf && analyser.getFloatTimeDomainData) {
+          analyser.getFloatTimeDomainData(analyserBuf);
+          let sum = 0;
+          for (let i = 0; i < analyserBuf.length; i++) { const v = analyserBuf[i]; sum += v * v; }
+          return Math.sqrt(sum / analyserBuf.length);
+        }
+        if (analyserByteBuf && analyser.getByteTimeDomainData) {
+          analyser.getByteTimeDomainData(analyserByteBuf);
+          let sum = 0;
+          for (let i = 0; i < analyserByteBuf.length; i++) { const v = (analyserByteBuf[i] - 128) / 128; sum += v * v; }
+          return Math.sqrt(sum / analyserByteBuf.length);
+        }
+      } catch (_) {}
+      return 0;
+    }
+
+    function updateMicUI() {
+      const scale = Math.min(1, lastLevel / METER_FULL_SCALE);
+      const pct = Math.round(scale * 100);
+      if (micMeterFill) micMeterFill.style.width = pct + '%';
+      if (micMeter) micMeter.setAttribute('aria-valuenow', String(pct));
+      if (micMeterThresh) micMeterThresh.style.left = Math.round(Math.min(1, speechThreshold() / METER_FULL_SCALE) * 100) + '%';
+
+      const busy = activeJobs > 0 || autoQueue.length > 0;
+      const liveAuto = recording && mode === 'auto';
+      let dotCls = 'mic-dot';
+      let statusCls = 'mic-status';
+      let txt = '🎙️ 대기(무음)';
+      if (liveAuto && micSpeechNow) {
+        dotCls += ' speech'; statusCls += ' speech'; txt = '🗣️ 음성 감지됨';
+      } else if (busy) {
+        dotCls += ' busy'; statusCls += ' busy'; txt = '⚡ AI 분석 중…';
+      }
+      if (micDot) micDot.className = dotCls;
+      if (micStatus) { micStatus.className = statusCls; micStatus.textContent = txt; }
+
+      if (micPending) {
+        if (busy) {
+          const parts = [];
+          if (activeJobs > 0) parts.push(`분석 중 ${activeJobs}`);
+          if (autoQueue.length > 0) parts.push(`대기 ${autoQueue.length}`);
+          micPending.textContent = '⚡ ' + parts.join(' · ');
+          micPending.style.display = '';
+        } else {
+          micPending.textContent = '';
+          micPending.style.display = 'none';
+        }
+      }
+      if (flushBtn) flushBtn.style.display = liveAuto ? '' : 'none';
+    }
+
+    // ---- Continuous capture: one open MediaStream, seamless recorder restart per cut ----
     function releaseMediaStream() {
       if (mediaStream) {
         try { mediaStream.getTracks().forEach(t => t.stop()); } catch (_) {}
@@ -1563,142 +1857,297 @@ Translation rules:
     }
 
     function forceStopAuto() {
-      if (autoCycleTimer) { clearTimeout(autoCycleTimer); autoCycleTimer = null; }
-      if (mediaRecorder) {
-        const mr = mediaRecorder;
-        mediaRecorder = null;
-        mr.onstop = null; mr.ondataavailable = null; mr.onerror = null;
-        try { if (mr.state !== 'inactive') mr.stop(); } catch (_) {}
-      }
-      releaseMediaStream();
-    }
-
-    function startAutoCycle() {
-      if (!recording || mode !== 'auto') return;
-      if (!mediaStream || !window.MediaRecorder) return;
-      let mr;
-      const mime = pickRecorderMime();
-      try {
-        mr = mime ? new MediaRecorder(mediaStream, { mimeType: mime }) : new MediaRecorder(mediaStream);
-      } catch (err) {
-        try { mr = new MediaRecorder(mediaStream); }
-        catch (err2) {
-          liveLabel.textContent = `⚠️ 녹음 시작 실패: ${(err2 && err2.message) || (err2 && err2.name) || 'error'}`;
-          return;
+      stopVadLoop();
+      if (activeSegment) {
+        const seg = activeSegment;
+        activeSegment = null;
+        seg.handledStop = true;
+        const mr = seg.recorder;
+        if (mr) {
+          mr.onstop = null; mr.ondataavailable = null; mr.onerror = null;
+          try { if (mr.state !== 'inactive') mr.stop(); } catch (_) {}
         }
       }
-      mediaRecorder = mr;
-      const chunks = [];
-      mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) chunks.push(ev.data); };
+      mediaRecorder = null;
+      closeAudioAnalysis();
+      releaseMediaStream();
+      lastLevel = 0;
+      micSpeechNow = false;
+      updateMicUI();
+    }
+
+    function createSegment() {
+      if (!recording || mode !== 'auto' || !mediaStream) return null;
+      let mr;
+      try { mr = createRecorder(mediaStream); }
+      catch (err) {
+        liveLabel.textContent = `⚠️ 녹음 시작 실패: ${(err && err.message) || (err && err.name) || 'error'}`;
+        return null;
+      }
+      const seg = {
+        recorder: mr,
+        mimeType: mr.mimeType || pickRecorderMime() || 'audio/webm',
+        chunks: [],
+        startedAt: Date.now(),
+        speechMs: 0,
+        lastSpeechAt: 0,
+        sessionId: currentSession.id,
+        time: nowTimeStr(),
+        forceKeep: false,
+        discard: false,
+        stopping: false,
+        handledStop: false
+      };
+      mr.ondataavailable = (ev) => { if (ev.data && ev.data.size > 0) seg.chunks.push(ev.data); };
       mr.onerror = (ev) => {
         const nm = (ev && ev.error && ev.error.name) || 'unknown';
         if (recording && mode === 'auto') liveLabel.textContent = `⚠️ 녹음 오류: ${nm}`;
       };
-      mr.onstop = () => {
-        if (mediaRecorder !== mr) return;
-        mediaRecorder = null;
-        if (autoCycleTimer) { clearTimeout(autoCycleTimer); autoCycleTimer = null; }
-        const type = mr.mimeType || mime || 'audio/webm';
-        const blob = new Blob(chunks, { type: type });
-        if (recording && mode === 'auto') startAutoCycle();
-        else releaseMediaStream();
-        if (blob.size >= MIN_BLOB_BYTES) enqueueAutoBlob(blob);
-      };
+      mr.onstop = () => onSegmentStop(seg);
+      activeSegment = seg;
+      mediaRecorder = mr;
       try { mr.start(); }
       catch (err) {
-        mediaRecorder = null;
+        if (activeSegment === seg) { activeSegment = null; mediaRecorder = null; }
         liveLabel.textContent = `⚠️ 녹음 시작 실패: ${(err && err.message) || (err && err.name) || 'error'}`;
-        return;
+        return null;
       }
-      // Clean ~5 s cycle: stop() flushes a complete, header-intact audio file, then a new recorder starts
-      autoCycleTimer = setTimeout(() => {
-        autoCycleTimer = null;
-        try { if (mr.state !== 'inactive') mr.stop(); } catch (_) {}
-      }, AUTO_CHUNK_MS);
+      return seg;
     }
 
-    function enqueueAutoBlob(blob) {
-      autoQueue.push({ blob: blob, sessionId: currentSession.id, time: nowTimeStr() });
-      if (autoQueue.length > 6) autoQueue.splice(0, autoQueue.length - 6);
-      processAutoQueue();
+    function requestSegmentCut(seg, reason) {
+      if (!seg || seg.stopping || seg.handledStop) return;
+      seg.stopping = true;
+      if (reason === 'discard' || (reason === 'stop' && seg.speechMs < MIN_SPEECH_MS)) seg.discard = true;
+      if (reason === 'flush') seg.forceKeep = true;
+      try {
+        if (seg.recorder && seg.recorder.state !== 'inactive') seg.recorder.stop();
+        else onSegmentStop(seg);
+      } catch (_) {
+        onSegmentStop(seg);
+      }
     }
 
-    async function processAutoQueue() {
-      if (autoProcessing) return;
-      autoProcessing = true;
-      while (autoQueue.length) {
-        const job = autoQueue.shift();
-        try {
-          if (job.sessionId !== currentSession.id) continue;
-          setAutoStatus('busy');
-          await handleAutoBlob(job.blob, job.sessionId, job.time);
-          autoLastError = '';
-        } catch (err) {
-          autoLastError = (err && err.message) ? err.message : String(err);
-          if (recording && mode === 'auto') liveLabel.textContent = `⚠️ 자동 감지 오류: ${autoLastError}`;
-          const now = Date.now();
-          if (now - autoErrorToastAt > 8000) {
-            autoErrorToastAt = now;
-            showToast(`자동 감지 오류: ${autoLastError}`);
+    function onSegmentStop(seg) {
+      if (!seg || seg.handledStop) return;
+      seg.handledStop = true;
+      if (activeSegment === seg) { activeSegment = null; mediaRecorder = null; }
+      const keepGoing = recording && mode === 'auto' && mediaStream && mediaStream.active !== false;
+      if (keepGoing) {
+        // Seamless restart: immediately open the next recorder on the SAME already-open stream (<5ms gap)
+        createSegment();
+      } else {
+        stopVadLoop();
+        closeAudioAnalysis();
+        releaseMediaStream();
+        lastLevel = 0;
+        micSpeechNow = false;
+        updateMicUI();
+      }
+      // Hand the finished audio to the async pipeline without blocking the next segment
+      let blob;
+      try { blob = new Blob(seg.chunks, { type: seg.mimeType || 'audio/webm' }); } catch (_) { return; }
+      const snap = {
+        discard: seg.discard,
+        forceKeep: seg.forceKeep,
+        hasSpeech: seg.speechMs >= MIN_SPEECH_MS,
+        sessionId: seg.sessionId,
+        time: seg.time,
+        durationMs: Math.max(0, Date.now() - seg.startedAt)
+      };
+      setTimeout(() => {
+        if (snap.discard) return;
+        if (!snap.forceKeep && !snap.hasSpeech) return;   // pure silence → dropped silently (0 Gemini calls)
+        if (blob.size < MIN_BLOB_BYTES) return;
+        enqueueAutoJob({ blob: blob, sessionId: snap.sessionId, time: snap.time, durationMs: snap.durationMs });
+      }, 0);
+    }
+
+    // ---- VAD loop: live RMS every 80 ms, adaptive noise floor ----
+    function startVadLoop() {
+      stopVadLoop();
+      vadTimer = setInterval(vadTick, VAD_TICK_MS);
+    }
+
+    function stopVadLoop() {
+      if (vadTimer) { clearInterval(vadTimer); vadTimer = null; }
+    }
+
+    function vadTick() {
+      if (!recording || mode !== 'auto') return;
+      const now = Date.now();
+      const level = vadAvailable ? readMicRms() : 0;
+      lastLevel = level;
+      let isSpeech = false;
+      if (vadAvailable) {
+        if (calibrating) {
+          calibSamples.push(level);
+          if (now - calibStartAt >= CALIBRATE_MS && calibSamples.length >= 3) {
+            const sorted = calibSamples.slice().sort((a, b) => a - b);
+            const ambient = sorted[Math.floor(sorted.length * 0.4)];
+            noiseFloor = Math.max(0.003, Math.min(0.05, ambient));   // adaptive ambient noise floor
+            calibrating = false;
+          }
+          if (level > Math.max(0.07, noiseFloor * 6)) isSpeech = true;  // obvious voice during calibration
+        } else {
+          const thresh = speechThreshold();
+          isSpeech = level >= thresh;
+          if (!isSpeech) {
+            if (level < noiseFloor) noiseFloor = Math.max(0.003, noiseFloor * 0.88 + level * 0.12);
+            else noiseFloor = Math.min(0.05, noiseFloor * 0.97 + level * 0.03);
           }
         }
       }
-      autoProcessing = false;
-      if (recording && mode === 'auto' && !autoLastError) setAutoStatus('idle');
+      micSpeechNow = isSpeech;
+
+      const seg = activeSegment;
+      if (seg && !seg.stopping && !seg.handledStop) {
+        if (isSpeech) { seg.speechMs += VAD_TICK_MS; seg.lastSpeechAt = now; }
+        else if (!vadAvailable) seg.speechMs += VAD_TICK_MS;  // no analyser: fall back to fixed max-length chunks
+        const cfg = currentChunkCfg();
+        const segmentMs = now - seg.startedAt;
+        const hasSpeech = seg.speechMs >= MIN_SPEECH_MS;
+        const silenceMs = seg.lastSpeechAt ? (now - seg.lastSpeechAt) : 0;
+        if (hasSpeech && silenceMs >= cfg.pauseMs && segmentMs >= MIN_SEGMENT_MS) {
+          requestSegmentCut(seg, 'silence');
+        } else if (segmentMs >= cfg.maxChunkMs) {
+          requestSegmentCut(seg, hasSpeech ? 'max' : 'discard');
+        }
+      }
+      updateMicUI();
     }
 
-    async function handleAutoBlob(blob, sessionId, capturedTime) {
-      if (!apiKey.trim()) throw new Error('Gemini API 키가 없어요 (⚙️ 설정에서 입력)');
-      const b64 = await blobToBase64(blob);
-      if (!b64) return;
-      const mime = String(blob.type || 'audio/webm').split(';')[0].trim() || 'audio/webm';
-      const text = await callGeminiAudio(b64, mime, AUTO_PROMPT);
-      let obj;
-      try { obj = parseJsonLoose(text); } catch (_) { throw new Error('AI 응답을 해석하지 못했어요'); }
-      if (!obj || obj.skip === true) return;
-      const orig = String(obj.orig || '').trim();
-      if (!orig) return;
-      const code = normalizeCode(obj.langCode) || 'en';
-      const label = CODE_LABELS[code] || String(obj.langLabel || '').trim() || code.toUpperCase();
-      let ko = String(obj.ko || '').trim();
-      let en = String(obj.en || '').trim();
-      if (code === 'ko') ko = orig;
-      if (code === 'en') en = orig;
-      if (sessionId !== currentSession.id) return;
-      const entry = {
-        time: capturedTime || nowTimeStr(),
-        lang: CODE_TO_LOCALE[code] || code,
-        langCode: code,
-        langLabel: label,
-        orig: orig,
-        ko: ko,
-        en: en,
-        src: 'auto'
-      };
-      currentSession.entries.push(entry);
-      if (!currentSession.title) currentSession.title = nowTitleStr();
-      saveCurrentSession();
-      renderEntries();
-      archiveCurrentSession();
-      if (mode === 'auto') interimText.textContent = orig;
+    // ---- Ordered, concurrent (max 2 in flight) transcription pipeline ----
+    function resetAutoOrdering() {
+      orderEpoch++;
+      jobSeqCounter = 0;
+      commitCursor = 1;
+      settledResults.clear();
+      autoQueue.length = 0;
+      updateMicUI();
+    }
+
+    function enqueueAutoJob(partial) {
+      const job = Object.assign({}, partial, { seq: ++jobSeqCounter, epoch: orderEpoch });
+      autoQueue.push(job);
+      if (autoQueue.length > 8) autoQueue.splice(0, autoQueue.length - 8);
+      pumpAutoQueue();
+    }
+
+    function pumpAutoQueue() {
+      while (activeJobs < IN_FLIGHT_LIMIT && autoQueue.length) {
+        const job = autoQueue.shift();
+        activeJobs++;
+        updateMicUI();
+        runAutoJob(job).finally(() => {
+          activeJobs = Math.max(0, activeJobs - 1);
+          updateMicUI();
+          pumpAutoQueue();
+        });
+      }
+      updateMicUI();
+    }
+
+    function settleAutoJob(job, result) {
+      if (job.epoch !== orderEpoch) return;
+      settledResults.set(job.seq, Object.assign({}, result, { job: job }));
+      // Strict captureSeq order: commit only once every earlier captured segment has settled
+      while (settledResults.has(commitCursor)) {
+        const r = settledResults.get(commitCursor);
+        settledResults.delete(commitCursor);
+        commitCursor++;
+        if (r.type !== 'entry' || !r.entry) continue;
+        if (r.job.sessionId !== currentSession.id) continue;
+        currentSession.entries.push(r.entry);
+        if (!currentSession.title) currentSession.title = nowTitleStr();
+        saveCurrentSession();
+        renderEntries();
+        archiveCurrentSession();
+        if (mode === 'auto') interimText.textContent = r.entry.orig;
+      }
+    }
+
+    async function runAutoJob(job) {
+      try {
+        if (!apiKey.trim()) throw new Error('Gemini API 키가 없어요 (⚙️ 설정에서 입력)');
+        const b64 = await blobToBase64(job.blob);
+        if (!b64) { settleAutoJob(job, { type: 'skip' }); return; }
+        const mime = String(job.blob.type || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+        const prompt = buildAutoPrompt();   // rolling context = last 2 completed sentences
+        const text = await callGeminiAudio(b64, mime, prompt);
+        let obj;
+        try { obj = parseJsonLoose(text); } catch (_) { throw new Error('AI 응답을 해석하지 못했어요'); }
+        autoLastError = '';
+        if (recording && mode === 'auto' && liveLabel.textContent.indexOf('⚠️') === 0) liveLabel.textContent = AUTO_LIVE_TEXT;
+        if (!obj || obj.skip === true) { settleAutoJob(job, { type: 'skip' }); return; }
+        const orig = String(obj.orig || '').trim();
+        if (!orig) { settleAutoJob(job, { type: 'skip' }); return; }
+        const code = normalizeCode(obj.langCode) || 'en';
+        const label = CODE_LABELS[code] || String(obj.langLabel || '').trim() || code.toUpperCase();
+        let ko = String(obj.ko || '').trim();
+        let en = String(obj.en || '').trim();
+        if (code === 'ko') ko = orig;
+        if (code === 'en') en = orig;
+        const entry = {
+          time: job.time || nowTimeStr(),
+          lang: CODE_TO_LOCALE[code] || code,
+          langCode: code,
+          langLabel: label,
+          orig: orig,
+          ko: ko,
+          en: en,
+          src: 'auto',
+          captureSeq: job.seq,
+          durationMs: job.durationMs || 0
+        };
+        settleAutoJob(job, { type: 'entry', entry: entry });
+      } catch (err) {
+        const msg = (err && err.message) ? err.message : String(err);
+        autoLastError = msg;
+        if (recording && mode === 'auto') liveLabel.textContent = `⚠️ 자동 감지 오류: ${msg}`;
+        const now = Date.now();
+        if (now - autoErrorToastAt > 8000) {
+          autoErrorToastAt = now;
+          showToast(`자동 감지 오류: ${msg}`);
+        }
+        settleAutoJob(job, { type: 'error', message: msg });
+      }
     }
 
     async function startAutoEngine() {
+      // Request the mic ONCE per session with speech-optimized constraints (mono, NS, AEC, AGC)
+      let stream = null;
+      let lastGumErr = null;
       try {
-        mediaStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
       } catch (err) {
+        lastGumErr = err;
+        try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+        catch (err2) { lastGumErr = err2; stream = null; }
+      }
+      if (!stream) {
         recording = false;
         clearInterval(timerId); timerId = null;
         setRecordingUI(false);
         releaseWakeLock();
-        liveLabel.textContent = `⚠️ 마이크를 열지 못했어요 (${(err && err.name) || 'error'}) — 주소창 왼쪽 설정에서 마이크를 허용해 주세요.`;
+        liveLabel.textContent = `⚠️ 마이크를 열지 못했어요 (${(lastGumErr && lastGumErr.name) || 'error'}) — 주소창 왼쪽 설정에서 마이크를 허용해 주세요.`;
         showToast('마이크 권한을 허용해 주세요');
+        updateMicUI();
         return;
       }
-      if (!recording || mode !== 'auto') { releaseMediaStream(); return; }
+      if (!recording || mode !== 'auto') {
+        try { stream.getTracks().forEach(t => t.stop()); } catch (_) {}
+        return;
+      }
+      mediaStream = stream;
       autoLastError = '';
-      liveLabel.textContent = '● 모든 언어 자동 감지 중… (AI 분석)';
-      startAutoCycle();
+      liveLabel.textContent = AUTO_LIVE_TEXT;
+      setupAudioAnalysis();
+      createSegment();
+      startVadLoop();
+      updateMicUI();
     }
 
     // ------------------------------------------------------------------
@@ -1840,7 +2289,7 @@ Translation rules:
         setRecordingUI(true);
         requestWakeLock();
         startTimer();
-        liveLabel.textContent = '● 모든 언어 자동 감지 중… (AI 분석)';
+        liveLabel.textContent = AUTO_LIVE_TEXT;
         startAutoEngine();
         return;
       }
@@ -1882,12 +2331,17 @@ Translation rules:
         try { r.stop(); } catch (_) {}
       }
       if (wasAuto) {
-        if (autoCycleTimer) { clearTimeout(autoCycleTimer); autoCycleTimer = null; }
-        if (mediaRecorder) {
-          try { if (mediaRecorder.state !== 'inactive') mediaRecorder.stop(); } catch (_) { releaseMediaStream(); }
+        stopVadLoop();
+        lastLevel = 0;
+        micSpeechNow = false;
+        if (activeSegment) {
+          // Flush the tail: sent only if it contains speech; onSegmentStop releases the stream
+          requestSegmentCut(activeSegment, 'stop');
         } else {
+          closeAudioAnalysis();
           releaseMediaStream();
         }
+        updateMicUI();
       }
       interimText.textContent = '';
       setRecordingUI(false);
@@ -1928,7 +2382,7 @@ Translation rules:
             showToast('자동 감지에는 Gemini API 키가 필요해요');
             return;
           }
-          liveLabel.textContent = '● 모든 언어 자동 감지 중… (AI 분석)';
+          liveLabel.textContent = AUTO_LIVE_TEXT;
           startAutoEngine();
         } else {
           if (!SpeechRec) {
@@ -2079,6 +2533,17 @@ ${transcript}`;
     }
 
     recBtn.addEventListener('click', () => { if (recording) stopRecording(); else startRecording(); });
+    flushBtn.addEventListener('click', () => {
+      if (!recording || mode !== 'auto') return;
+      const seg = activeSegment;
+      if (!seg || seg.stopping) {
+        showToast('지금은 바로 보낼 구간이 없어요');
+        return;
+      }
+      requestSegmentCut(seg, 'flush');   // one tap: send the active segment to Gemini right now
+      showToast('⚡ 지금까지 들은 문장을 즉시 전송했어요');
+      updateMicUI();
+    });
     document.getElementById('footerSumBtn').addEventListener('click', () => runSummary('ko'));
     document.getElementById('runSummaryBtn').addEventListener('click', () => runSummary('ko'));
     document.getElementById('runSummaryEnBtn').addEventListener('click', () => runSummary('en'));
@@ -2106,6 +2571,7 @@ ${transcript}`;
       if (recording) stopRecording();
       archiveCurrentSession();
       currentSession = { id: String(Date.now()), title: '', lang: mode, entries: [], summary: '', summaryLang: '' };
+      resetAutoOrdering();
       liveLangFilter = ALL_FILTER;
       elapsedSec = 0;
       timerEl.textContent = '00:00';
@@ -2140,6 +2606,7 @@ ${transcript}`;
       document.getElementById('apiKeyInput').value = apiKey;
       document.getElementById('modelSelect').value = model;
       document.getElementById('autoTransSelect').value = autoTrans ? 'on' : 'off';
+      document.getElementById('chunkModeSelect').value = chunkMode;
       settingsOverlay.classList.add('open');
     }
     document.getElementById('settingsBtn').addEventListener('click', openSettings);
@@ -2149,13 +2616,17 @@ ${transcript}`;
       apiKey = document.getElementById('apiKeyInput').value.trim();
       model = document.getElementById('modelSelect').value;
       autoTrans = document.getElementById('autoTransSelect').value === 'on';
+      const cmSel = document.getElementById('chunkModeSelect').value;
+      chunkMode = Object.prototype.hasOwnProperty.call(CHUNK_MODES, cmSel) ? cmSel : 'balanced';
       try {
         localStorage.setItem(LS_KEY, apiKey);
         localStorage.setItem(LS_MODEL, model);
         localStorage.setItem(LS_TRANS, autoTrans ? 'on' : 'off');
+        localStorage.setItem(LS_CHUNK_MODE, chunkMode);
       } catch (_) {}
       settingsOverlay.classList.remove('open');
       if (apiKey.trim()) autoKeyHelp.style.display = 'none';
+      updateMicUI();
       showToast(apiKey ? '저장 완료 · 자동 감지·번역·요약 준비됨!' : '설정 저장 완료');
     });
 
@@ -2166,6 +2637,7 @@ ${transcript}`;
     renderSummary();
     renderHistory();
     timerEl.textContent = formatMMSS(elapsedSec);
+    updateMicUI();
   </script>
 </body>
 </html>
