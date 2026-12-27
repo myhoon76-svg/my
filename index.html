@@ -390,6 +390,14 @@
       white-space: nowrap;
     }
 
+    /* v1.5 live speed telemetry: 최근 1.4초 · gemini-3.6-flash */
+    .mic-speed {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+
     .mic-flush {
       margin-left: auto;
       padding: 4px 10px;
@@ -758,6 +766,10 @@
     .sheet {
       width: 100%;
       max-width: 520px;
+      max-height: 92vh;
+      max-height: 92dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 20px 20px 0 0;
@@ -824,7 +836,7 @@
       <div class="brand">
         <span class="rec-dot" id="recDot"></span>
         <span class="title">실시간 번역 · AI 노트</span>
-        <span class="ver">v1.4</span>
+        <span class="ver">v1.5</span>
         <span class="timer" id="timer">00:00</span>
       </div>
       <div class="head-actions">
@@ -870,6 +882,7 @@
             <div class="mic-meter-thresh" id="micMeterThresh"></div>
           </div>
           <span class="mic-pending" id="micPending" style="display:none;"></span>
+          <span class="mic-speed" id="micSpeed" style="display:none;"></span>
           <button class="mini-btn primary mic-flush" id="flushBtn" style="display:none;" title="지금까지 들은 문장을 바로 AI로 전송">⚡ 수동 즉시 전송</button>
         </div>
         <div class="live-label" id="liveLabel">대기 중 · 아래 '기록 시작' 버튼을 눌러 주세요</div>
@@ -946,12 +959,23 @@
       <div class="field">
         <label for="modelSelect">Gemini 모델</label>
         <select id="modelSelect">
-          <option value="gemini-3.8-flash" selected>gemini-3.8-flash (기본 · 고정밀 추천)</option>
-          <option value="gemini-3.6-flash">gemini-3.6-flash (균형형)</option>
-          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (초고속 · 정확도 낮음)</option>
+          <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (초고속 추천 · 가장 빠름)</option>
+          <option value="gemini-3.6-flash" selected>gemini-3.6-flash (균형 · 기본 추천)</option>
+          <option value="gemini-3.8-flash">gemini-3.8-flash (고정밀 · 느릴 수 있음)</option>
         </select>
         <div class="hint">
-          원문 받아쓰기(ASR)는 선택한 모델로, 번역은 더 빠른 <b>gemini-3.6-flash</b>로 처리해요. <b>gemini-3.8-flash</b>가 원문 정확도가 가장 높아요.
+          실시간 기록은 선택한 모델로 처리하고, 응답이 느리거나 실패하면 <b>gemini-3.6-flash → gemini-3.5-flash-lite → gemini-3.8-flash</b> 순서로 자동 대체해요. 기본 <b>gemini-3.6-flash</b>가 속도와 정확도의 균형이 가장 좋아요.
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="pipelineModeSelect">처리 방식 (속도 ↔ 정확도)</label>
+        <select id="pipelineModeSelect">
+          <option value="fast1" selected>초고속 1단계 (기본 추천 · 원문+번역을 한 번에)</option>
+          <option value="step2">고정밀 2단계 (원문 받아쓰기 → 번역 따로 · 정확도 우선)</option>
+        </select>
+        <div class="hint">
+          <b>초고속 1단계</b>는 오디오 한 번 호출로 원문·한국어·영어를 동시에 받아 약 2배 빠르고 무료 API 사용량도 절반이에요. <b>고정밀 2단계</b>는 원문 받아쓰기와 동시통역 번역을 분리해 정확도를 우선해요.
         </div>
       </div>
 
@@ -966,12 +990,12 @@
       <div class="field">
         <label for="chunkModeSelect">문장 끊기 감도 (🌐 자동 감지 녹음)</label>
         <select id="chunkModeSelect">
-          <option value="fast">빠른 반응 (최대 5초 · 0.85초 무음 시 전송)</option>
-          <option value="balanced" selected>균형 (최대 8초 · 1.15초 무음 시 전송)</option>
-          <option value="long">긴 문장·발표 (최대 12초 · 1.5초 무음 시 전송)</option>
+          <option value="fast" selected>초고속 (기본 · 최대 4.5초 · 0.7초 무음 시 전송)</option>
+          <option value="balanced">균형 (최대 7초 · 1초 무음 시 전송)</option>
+          <option value="long">긴 문장·발표 (최대 11초 · 1.4초 무음 시 전송)</option>
         </select>
         <div class="hint">
-          숨 쉬는 짧은 멈춤으로는 문장이 잘리지 않게 여유 있게 기다렸다가, 말이 멈추면 앞부분까지만 잘라 바로 번역해요. 소음이 많은 곳에서는 <b>긴 문장·발표</b>가 안정적이고, 말이 빠른 대화는 <b>빠른 반응</b>이 좋아요. 무음 구간은 AI에 보내지 않아 무료 한도도 아껴요.
+          말이 멈추면 그때까지 들은 부분만 잘라 바로 AI로 보내요. 기본 <b>초고속</b>은 최대 4.5초마다, 0.7초만 멈춰도 전송해 첫 문장이 빨리 떠요. 소음이 많은 곳은 <b>긴 문장·발표</b>, 차분한 회의는 <b>균형</b>이 안정적이에요. 무음 구간은 AI에 보내지 않아 무료 한도도 아껴요.
         </div>
       </div>
 
@@ -984,7 +1008,7 @@
       </div>
 
       <button class="btn-pri" id="saveSettingsBtn" style="width:100%;padding:12px;">저장하기</button>
-      <div class="hint" style="text-align:center;margin-top:10px;">실시간 번역 · AI 노트 v1.4</div>
+      <div class="hint" style="text-align:center;margin-top:10px;">실시간 번역 · AI 노트 v1.5</div>
     </div>
   </div>
 
@@ -1010,21 +1034,27 @@
     const MIN_BLOB_BYTES = 2048;
     const ALL_FILTER = '전체';
 
-    // v1.4 gentle silence-based segmentation (VAD) presets — keyed by localStorage livenotes_chunk_mode
-    // Wider pause windows so mid-sentence breaths do NOT chop phrases.
+    // v1.5 ultra-fast silence-based segmentation (VAD) presets — keyed by localStorage livenotes_chunk_mode
+    // Shorter chunks + quicker pause cut = the first sentence shows up much sooner on a phone.
     const CHUNK_MODES = {
-      fast:     { maxMs: 5000,  pauseMs: 850,  minMs: 1800, label: '빠른 반응 (최대 5초 · 0.85초 무음 시 전송)' },
-      balanced: { maxMs: 8000,  pauseMs: 1150, minMs: 2200, label: '균형 (최대 8초 · 1.15초 무음 시 전송)' },
-      long:     { maxMs: 12000, pauseMs: 1500, minMs: 2500, label: '긴 문장·발표 (최대 12초 · 1.5초 무음 시 전송)' }
+      fast:     { maxMs: 4500,  pauseMs: 700,  minMs: 1400, label: '초고속 (기본 · 최대 4.5초 · 0.7초 무음 시 전송)' },
+      balanced: { maxMs: 7000,  pauseMs: 1000, minMs: 1800, label: '균형 (최대 7초 · 1초 무음 시 전송)' },
+      long:     { maxMs: 11000, pauseMs: 1400, minMs: 2400, label: '긴 문장·발표 (최대 11초 · 1.4초 무음 시 전송)' }
     };
     const VAD_TICK_MS = 80;
     const MIN_SPEECH_MS = 160;
     const CALIBRATE_MS = 400;
-    const AUDIO_BITS_PER_SECOND = 64000;   // v1.4: crisper Korean 받침 / English consonants (was 32000)
-    const IN_FLIGHT_LIMIT = 3;             // v1.4: 3 parallel audio ASR calls (was 2)
-    const MAX_AUTO_QUEUE = 12;             // v1.4: pending queue cap (was 6/8)
-    const STEP2_LIMIT = 3;                 // v1.4: parallel Step-2 translation calls
-    const TRANSIENT_RETRY_MS = 1200;       // v1.4: retry a transient 429/5xx once after ~1.2s
+    const AUDIO_BITS_PER_SECOND = 32000;   // v1.5: voice-crisp mono Opus — half the mobile upload bytes of v1.4 (64000)
+    const IN_FLIGHT_LIMIT = 4;             // v1.5: 4 parallel audio calls (was 3)
+    const MAX_AUTO_QUEUE = 10;             // v1.5: pending queue cap (was 12)
+    const STEP2_LIMIT = 3;                 // parallel Step-2 translation calls (step2 mode / fallback)
+    const TRANSIENT_RETRY_MS = 800;        // v1.5: retry a transient 429/5xx once after ~0.8s (was 1.2s)
+    const LIVE_AUDIO_TIMEOUT_MS = 18000;   // v1.5: a stalled model fails fast & falls back (was 45s)
+    const LIVE_TEXT_TIMEOUT_MS = 15000;    // v1.5: live Step-2 translation timeout
+    const LIVE_CHUNK_MAX_OUTPUT_TOKENS = 512;     // thinking off + compact JSON chunk output
+    const LIVE_TEXT_MAX_OUTPUT_TOKENS = 512;      // Step-2 live translation output
+    const RETRANSLATE_MAX_OUTPUT_TOKENS = 2048;   // batched 전체 재번역 output
+    const SUMMARY_MAX_OUTPUT_TOKENS = 2048;       // free-text AI summary output
     const METER_FULL_SCALE = 0.18;
     const SPEECH_MIN_THRESH = 0.022;
     const SPEECH_MAX_THRESH = 0.12;
@@ -1037,34 +1067,48 @@
     const LS_HISTORY = 'livenotes_history';
     const LS_VIEW = 'livenotes_view_lang';
     const LS_CHUNK_MODE = 'livenotes_chunk_mode';
-    const LS_GLOSSARY = 'livenotes_glossary';           // v1.4: 용어·이름 힌트
-    const LS_V14_MIGRATED = 'livenotes_v14_migrated';   // v1.4: one-time default-model upgrade flag
+    const LS_GLOSSARY = 'livenotes_glossary';               // v1.4: 용어·이름 힌트
+    const LS_PIPELINE = 'livenotes_pipeline_mode';          // v1.5: fast1 (default) | step2
+    const LS_V15_MIGRATED = 'livenotes_v15_migrated';       // v1.5: one-time model/chunk-mode/pipeline upgrade flag
 
-    // v1.4: default model = highest-accuracy ASR model; Step-2 translation prefers the faster balanced model
-    const DEFAULT_MODEL = 'gemini-3.8-flash';
-    const FALLBACK_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+    // v1.5: live speed defaults — balanced fast model + one-shot pipeline.
+    // Live audio fallback chain (deduped with selected): [selected, 3.6-flash, 3.5-flash-lite, 3.8-flash]
+    const DEFAULT_MODEL = 'gemini-3.6-flash';
+    const FALLBACK_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-3.8-flash'];
     const TEXT_TRANSLATE_CHAIN = ['gemini-3.6-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+    const PIPELINE_MODES = ['fast1', 'step2'];
+    const DEFAULT_PIPELINE_MODE = 'fast1';
 
     // Share Gemini API key saved on /silver/ (same origin myhoon76-svg.github.io!)
     let apiKey = localStorage.getItem(LS_KEY) || localStorage.getItem('nadia_gemini_key') || localStorage.getItem('nadia_api_key') || '';
-    // v1.4: default model → gemini-3.8-flash. Existing phones that still hold the v1.3 auto-default
-    // (gemini-3.5-flash-lite) are upgraded exactly once via the livenotes_v14_migrated flag.
-    let model = (function initV14Model() {
+    // v1.5 one-time migration (livenotes_v15_migrated):
+    //  - model: phones carrying the v1.4 auto-default gemini-3.8-flash switch once to balanced-fast gemini-3.6-flash
+    //  - chunkMode: unset or v1.4 default 'balanced' → 'fast' (an explicit 'long' is kept)
+    //  - pipelineMode: unset → 'fast1' (초고속 1단계)
+    try {
+      if (!localStorage.getItem(LS_V15_MIGRATED)) {
+        let savedModel = '';
+        try { savedModel = localStorage.getItem(LS_MODEL) || localStorage.getItem('nadia_gemini_model') || ''; } catch (_) {}
+        if (!savedModel || savedModel === 'gemini-3.8-flash') localStorage.setItem(LS_MODEL, DEFAULT_MODEL);
+        const savedCm = localStorage.getItem(LS_CHUNK_MODE);
+        if (!savedCm || savedCm === 'balanced') localStorage.setItem(LS_CHUNK_MODE, 'fast');
+        if (PIPELINE_MODES.indexOf(localStorage.getItem(LS_PIPELINE)) < 0) localStorage.setItem(LS_PIPELINE, DEFAULT_PIPELINE_MODE);
+        localStorage.setItem(LS_V15_MIGRATED, '1');
+      }
+    } catch (_) {}
+    let model = (function initModel() {
       let saved = '';
       try { saved = localStorage.getItem(LS_MODEL) || localStorage.getItem('nadia_gemini_model') || ''; } catch (_) {}
-      let m = saved || DEFAULT_MODEL;
-      try {
-        if (!localStorage.getItem(LS_V14_MIGRATED)) {
-          if (!saved || saved === 'gemini-3.5-flash-lite') m = DEFAULT_MODEL;
-          localStorage.setItem(LS_V14_MIGRATED, '1');
-          localStorage.setItem(LS_MODEL, m);
-        }
-      } catch (_) {}
-      return m;
+      return saved || DEFAULT_MODEL;
     })();
     let autoTrans = localStorage.getItem(LS_TRANS) !== 'off';
     const savedChunkMode = localStorage.getItem(LS_CHUNK_MODE);
-    let chunkMode = (savedChunkMode && Object.prototype.hasOwnProperty.call(CHUNK_MODES, savedChunkMode)) ? savedChunkMode : 'balanced';
+    let chunkMode = (savedChunkMode && Object.prototype.hasOwnProperty.call(CHUNK_MODES, savedChunkMode)) ? savedChunkMode : 'fast';
+    let pipelineMode = (function initPipelineMode() {
+      let saved = '';
+      try { saved = localStorage.getItem(LS_PIPELINE) || ''; } catch (_) {}
+      return PIPELINE_MODES.indexOf(saved) >= 0 ? saved : DEFAULT_PIPELINE_MODE;
+    })();
     let glossary = '';
     try { glossary = localStorage.getItem(LS_GLOSSARY) || ''; } catch (_) {}
     let retranslating = false;
@@ -1098,17 +1142,18 @@
     let calibStartAt = 0;
     let lastLevel = 0;
     let micSpeechNow = false;
-    // Ordered, concurrent (max 3 in flight) transcription jobs + detached Step-2 translation queue
+    // Concurrent (max IN_FLIGHT_LIMIT) transcription jobs + detached Step-2 translation queue.
+    // v1.5: no commit cursor — finished chunks are inserted immediately in captureSeq order.
     const autoQueue = [];
-    const settledResults = new Map();
     let activeJobs = 0;
     let jobSeqCounter = 0;
-    let commitCursor = 1;
     let orderEpoch = 1;
     const step2Queue = [];
     let activeSteps2 = 0;
     let autoLastError = '';
     let autoErrorToastAt = 0;
+    let lastLatencyMs = 0;       // v1.5: last live audio response time (ms) — shown in the mic row
+    let lastModelUsed = '';      // v1.5: model that actually answered last
 
     let currentSession = loadCurrentSession();
 
@@ -1132,6 +1177,7 @@
     const micMeterFill = document.getElementById('micMeterFill');
     const micMeterThresh = document.getElementById('micMeterThresh');
     const micPending = document.getElementById('micPending');
+    const micSpeed = document.getElementById('micSpeed');
     const flushBtn = document.getElementById('flushBtn');
 
     // ------------------------------------------------------------------
@@ -1631,25 +1677,45 @@
     }
 
     // ------------------------------------------------------------------
-    // Gemini calls (v1.4: temperature/chain options + one transient 429/5xx retry)
+    // Gemini calls (v1.5: thinking off + JSON mode + fast timeouts + one transient 429/5xx retry
+    // + one compatibility retry with optional generationConfig fields stripped on HTTP 400)
     // ------------------------------------------------------------------
     function sleep(ms) { return new Promise(resolve => setTimeout(resolve, ms)); }
     function isTransientStatus(status) { return status === 429 || status >= 500; }
+    const COMPAT_400_RE = /thinking|budget|responseMimeType|invalid|unsupported/i;
+
+    // v1.5: optional generationConfig fields that make Gemini answer fast and in strict JSON.
+    // If a model rejects them with HTTP 400 (older/newer models), they are stripped for one compat retry.
+    function buildFastGenerationConfig(temperature, wantJson, maxOutputTokens, stripped) {
+      const gen = { temperature: temperature };
+      if (stripped) return gen;
+      if (wantJson) gen.responseMimeType = 'application/json';
+      if (typeof maxOutputTokens === 'number' && maxOutputTokens > 0) gen.maxOutputTokens = maxOutputTokens;
+      gen.thinkingConfig = { thinkingBudget: 0 };
+      return gen;
+    }
 
     async function callGeminiText(prompt, opts) {
       if (!apiKey.trim()) throw new Error('Gemini API 키가 비어 있어요 (⚙️ 설정에서 입력)');
       const o = opts || {};
       const temperature = typeof o.temperature === 'number' ? o.temperature : 0.2;
       const adopt = o.adopt !== false;
+      const wantJson = o.responseJson === true;
+      const maxOutputTokens = typeof o.maxOutputTokens === 'number' ? o.maxOutputTokens : SUMMARY_MAX_OUTPUT_TOKENS;
+      const timeoutMs = typeof o.timeoutMs === 'number' ? o.timeoutMs : 60000;
       const tryModels = (Array.isArray(o.models) && o.models.length)
         ? o.models.slice()
         : [model].concat(FALLBACK_MODELS.filter(m => m !== model));
       let lastErr = '';
       for (const m of tryModels) {
-        for (let attempt = 0; attempt < 2; attempt++) {
+        let attempt = 0;
+        let compatTried = false;
+        let compatStripped = false;
+        while (attempt < 2) {
           const ctrl = new AbortController();
-          const tm = setTimeout(() => ctrl.abort(), 60000);
+          const tm = setTimeout(() => ctrl.abort(), timeoutMs);
           let retryTransient = false;
+          let retryCompat = false;
           try {
             const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
             const res = await fetch(endpoint, {
@@ -1658,13 +1724,21 @@
               signal: ctrl.signal,
               body: JSON.stringify({
                 contents: [{ role: 'user', parts: [{ text: prompt }] }],
-                generationConfig: { temperature: temperature }
+                generationConfig: buildFastGenerationConfig(temperature, wantJson, maxOutputTokens, compatStripped)
               })
             });
             if (!res.ok) {
-              lastErr = `${m} HTTP ${res.status}`;
-              if (isTransientStatus(res.status) && attempt === 0) retryTransient = true;
-              else break;   // this model gave up → try the next fallback model
+              let detail = '';
+              try { const j = await res.json(); detail = (j && j.error && j.error.message) || ''; } catch (_) {}
+              lastErr = `${m} HTTP ${res.status}${detail ? ' · ' + String(detail).slice(0, 70) : ''}`;
+              if (res.status === 400 && !compatTried && detail && COMPAT_400_RE.test(detail)) {
+                // v1.5 compatibility: retry this SAME model once without thinkingConfig/responseMimeType/maxOutputTokens
+                compatTried = true; compatStripped = true; retryCompat = true;
+              } else if (isTransientStatus(res.status) && attempt === 0) {
+                retryTransient = true;
+              } else {
+                break;   // this model gave up → try the next fallback model
+              }
             } else {
               const data = await res.json();
               const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
@@ -1685,7 +1759,8 @@
           } finally {
             clearTimeout(tm);
           }
-          if (retryTransient) await sleep(TRANSIENT_RETRY_MS);
+          if (retryCompat) continue;
+          if (retryTransient) { attempt++; await sleep(TRANSIENT_RETRY_MS); }
         }
       }
       throw new Error(lastErr || '응답 없음');
@@ -1695,13 +1770,23 @@
       if (!apiKey.trim()) throw new Error('Gemini API 키가 비어 있어요 (⚙️ 설정에서 입력)');
       const o = opts || {};
       const temperature = typeof o.temperature === 'number' ? o.temperature : 0;
-      const tryModels = [model].concat(FALLBACK_MODELS.filter(m => m !== model));
+      const maxOutputTokens = typeof o.maxOutputTokens === 'number' ? o.maxOutputTokens : LIVE_CHUNK_MAX_OUTPUT_TOKENS;
+      const timeoutMs = typeof o.timeoutMs === 'number' ? o.timeoutMs : LIVE_AUDIO_TIMEOUT_MS;
+      const adopt = o.adopt !== false;
+      const tryModels = (Array.isArray(o.models) && o.models.length)
+        ? o.models.slice()
+        : [model].concat(FALLBACK_MODELS.filter(m => m !== model));
       let lastErr = '';
       for (const m of tryModels) {
-        for (let attempt = 0; attempt < 2; attempt++) {
+        let attempt = 0;
+        let compatTried = false;
+        let compatStripped = false;
+        while (attempt < 2) {
           const ctrl = new AbortController();
-          const tm = setTimeout(() => ctrl.abort(), 45000);
+          const tm = setTimeout(() => ctrl.abort(), timeoutMs);
+          const t0 = Date.now();
           let retryTransient = false;
+          let retryCompat = false;
           try {
             const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
             const res = await fetch(endpoint, {
@@ -1716,21 +1801,30 @@
                     { text: prompt }
                   ]
                 }],
-                generationConfig: { temperature: temperature }
+                generationConfig: buildFastGenerationConfig(temperature, true, maxOutputTokens, compatStripped)
               })
             });
             if (!res.ok) {
               let detail = '';
               try { const j = await res.json(); detail = (j && j.error && j.error.message) || ''; } catch (_) {}
               lastErr = `${m} HTTP ${res.status}${detail ? ' · ' + String(detail).slice(0, 70) : ''}`;
-              if (isTransientStatus(res.status) && attempt === 0) retryTransient = true;
-              else break;   // this model gave up → try the next fallback model
+              if (res.status === 400 && !compatTried && detail && COMPAT_400_RE.test(detail)) {
+                // v1.5 compatibility: retry this SAME model once without thinkingConfig/responseMimeType/maxOutputTokens
+                compatTried = true; compatStripped = true; retryCompat = true;
+              } else if (isTransientStatus(res.status) && attempt === 0) {
+                retryTransient = true;
+              } else {
+                break;   // this model gave up → try the next fallback model
+              }
             } else {
               const data = await res.json();
               const text = (data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts || [])
                 .map(p => p.text || '').join('').trim();
               if (text) {
-                if (m !== model) {
+                // v1.5 live speed telemetry: measured on the request that actually answered
+                lastLatencyMs = Math.max(1, Date.now() - t0);
+                lastModelUsed = m;
+                if (adopt && m !== model) {
                   model = m;
                   try { localStorage.setItem(LS_MODEL, model); } catch (_) {}
                 }
@@ -1745,7 +1839,8 @@
           } finally {
             clearTimeout(tm);
           }
-          if (retryTransient) await sleep(TRANSIENT_RETRY_MS);
+          if (retryCompat) continue;
+          if (retryTransient) { attempt++; await sleep(TRANSIENT_RETRY_MS); }
         }
       }
       throw new Error(lastErr || '응답 없음');
@@ -1844,7 +1939,7 @@ Rules:
       renderEntries();
       try {
         const ctx = recentTranslationContext(entry, 3);
-        const raw = await callGeminiText(buildStep2Prompt(entry, ctx), { temperature: 0.15, models: TEXT_TRANSLATE_CHAIN, adopt: false });
+        const raw = await callGeminiText(buildStep2Prompt(entry, ctx), { temperature: 0.15, models: TEXT_TRANSLATE_CHAIN, adopt: false, responseJson: true, maxOutputTokens: LIVE_TEXT_MAX_OUTPUT_TOKENS, timeoutMs: LIVE_TEXT_TIMEOUT_MS });
         let obj = null;
         try { obj = parseJsonLoose(raw); } catch (_) {}
         if (!obj || (obj.ko == null && obj.en == null)) throw new Error('번역 응답을 해석하지 못했어요');
@@ -1880,6 +1975,33 @@ Rules:
 - Otherwise return ONLY this JSON, with no markdown, no code fences and no explanation:
 {"skip": false, "langCode": "<lowercase ISO 639-1 code of the dominant spoken language, e.g. en, ko, ja, zh, ms, vi, es, fr, de, th, id>", "langLabel": "<natural Korean name of that language, e.g. 영어, 한국어, 일본어, 중국어, 말레이어>", "orig": "<verbatim transcription in the spoken language>"}`;
 
+    // v1.5 fast1 one-shot prompt: audio → verbatim orig + language + natural KO + idiomatic EN in ONE Gemini call
+    const AUTO_SINGLE_PROMPT_BASE = `You are a precision verbatim speech-to-text (ASR) engine, language detector AND professional simultaneous interpreter for live speech.
+Listen to this SHORT audio clip. It contains ONLY the new speech captured just now. The speaker may speak ANY language (for example English, Korean, Japanese, Chinese, Malay, Vietnamese, Spanish, French, German, Thai, Indonesian and so on).
+
+1) TRANSCRIPTION ("orig")
+- Transcribe ONLY the new speech in this audio clip, faithfully and verbatim, word for word, in the language that was spoken.
+- Listen carefully to sounds that change meaning: Korean 받침 (final consonants) and vowel distinctions, English consonant endings (plural -s, past -ed, -th), numbers, dates, units, names and acronyms. Write the most plausible real word that fits the audio — never a similar-sounding nonsense word.
+- Normalize proper nouns, names, acronyms and domain terms you hear (maritime, shipbuilding, ship repair, shipyard, engineering and business English/Korean such as hull, dry dock, FPSO, LNG carrier, quotation, delivery, schedule) to their standard spelling.
+- If the audio is silent, has no clear speech, or is only noise, background music or distant chatter, return ONLY this JSON: {"skip": true}
+- Never hallucinate or invent words, music lyrics, greetings or filler that are not clearly spoken in this clip.
+
+2) LANGUAGE
+- Detect the dominant spoken language automatically (if several languages are mixed in the segment, use the dominant language).
+- "langCode" is its lowercase ISO 639-1 code (e.g. en, ko, ja, zh, ms, vi, es, fr, de, th, id) and "langLabel" its natural Korean name (e.g. 영어, 한국어, 일본어, 중국어, 말레이어).
+
+3) TRANSLATION — like a professional simultaneous interpreter, NEVER word-for-word
+- "ko": natural spoken Korean (polite conversational 존댓말, 해요체/하십시오체 as fits a meeting or everyday conversation). Smooth away speech-recognition artifacts and false starts while keeping the speaker's exact meaning and tone.
+- "en": natural idiomatic English — what a fluent native speaker would actually say in this situation (natural grammar, contractions and idioms, no literal translation).
+- If the spoken language is Korean: "ko" must be exactly orig; only translate "en".
+- If the spoken language is English: "en" must be exactly orig; only translate "ko".
+- For any other language: translate orig into both "ko" and "en".
+- Keep names, pronouns, honorifics, numbers, acronyms and terminology consistent with the previous context and glossary.
+- Never add information that is not in the speech.
+
+Return ONLY this JSON, with no markdown, no code fences and no explanation:
+{"skip": false, "langCode": "<ISO 639-1 code>", "langLabel": "<Korean language name>", "orig": "<verbatim transcription in the spoken language>", "ko": "<natural spoken Korean>", "en": "<natural idiomatic English>"}`;
+
     function pickRecorderMime() {
       if (!window.MediaRecorder || typeof MediaRecorder.isTypeSupported !== 'function') return '';
       const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
@@ -1890,7 +2012,7 @@ Rules:
     }
 
     function currentChunkCfg() {
-      return CHUNK_MODES[chunkMode] || CHUNK_MODES.balanced;
+      return CHUNK_MODES[chunkMode] || CHUNK_MODES.fast;
     }
 
     // Rolling context: the last 2 completed sentences of this session (read-only continuity hint)
@@ -1910,6 +2032,20 @@ Rules:
         p += `\n\nPrevious context (do NOT repeat these, use only for continuity of names/terms/grammar):\n` +
           prev.map(s => `- ${s}`).join('\n') +
           `\n\nRemember: transcribe ONLY the new speech in this audio clip. Do not translate it, and do not repeat the previous context sentences.`;
+      }
+      return p;
+    }
+
+    // v1.5 fast1 prompt: one-shot ASR + KO + EN with glossary + the last 2 completed lines as context
+    function buildAutoSingleShotPrompt() {
+      const prevEntries = (currentSession.entries || [])
+        .filter(e => e && String(e.orig || '').trim() && !isPending(e.orig))
+        .slice(-2);
+      let p = AUTO_SINGLE_PROMPT_BASE;
+      p += glossaryBlock();
+      if (prevEntries.length) {
+        p += `\n\n[Previous context — read only, do NOT transcribe, translate or repeat]\n${contextTextFor(prevEntries)}` +
+             `\n\nRemember: process ONLY the new speech in this audio clip. Do not repeat the previous context sentences.`;
       }
       return p;
     }
@@ -2041,6 +2177,16 @@ Rules:
         } else {
           micPending.textContent = '';
           micPending.style.display = 'none';
+        }
+      }
+      // v1.5 live speed telemetry: 최근 1.4초 · gemini-3.6-flash
+      if (micSpeed) {
+        if (lastLatencyMs > 0 && lastModelUsed) {
+          micSpeed.textContent = `최근 ${(lastLatencyMs / 1000).toFixed(1)}초 · ${lastModelUsed}`;
+          micSpeed.style.display = '';
+        } else {
+          micSpeed.textContent = '';
+          micSpeed.style.display = 'none';
         }
       }
       if (flushBtn) flushBtn.style.display = liveAuto ? '' : 'none';
@@ -2215,26 +2361,24 @@ Rules:
       updateMicUI();
     }
 
-    // ---- Ordered, concurrent (max 3 in flight) transcription pipeline + Step-2 translation queue ----
+    // ---- Concurrent (max IN_FLIGHT_LIMIT) transcription pipeline + Step-2 translation queue ----
+    // v1.5: no commit cursor — every finished chunk is inserted immediately, sorted by captureSeq.
     function resetAutoOrdering() {
       orderEpoch++;
       jobSeqCounter = 0;
-      commitCursor = 1;
-      settledResults.clear();
       autoQueue.length = 0;
       step2Queue.length = 0;
+      lastLatencyMs = 0;
+      lastModelUsed = '';
       updateMicUI();
     }
 
     function enqueueAutoJob(partial) {
       const job = Object.assign({}, partial, { seq: ++jobSeqCounter, epoch: orderEpoch });
       autoQueue.push(job);
-      // v1.4: pending queue cap = MAX_AUTO_QUEUE (12). If it ever overflows, drop the OLDEST queued job
-      // but settle it as 'skip' so the captureSeq cursor never stalls.
-      while (autoQueue.length > MAX_AUTO_QUEUE) {
-        const dropped = autoQueue.shift();
-        settleAutoJob(dropped, { type: 'skip' });
-      }
+      // v1.5: pending queue cap = MAX_AUTO_QUEUE (10). If it ever overflows, drop the OLDEST queued job.
+      // Finished chunks never wait behind a dropped/slow one because insertion is immediate & sorted.
+      while (autoQueue.length > MAX_AUTO_QUEUE) autoQueue.shift();
       pumpAutoQueue();
     }
 
@@ -2252,23 +2396,33 @@ Rules:
       updateMicUI();
     }
 
-    function settleAutoJob(job, result) {
-      if (job.epoch !== orderEpoch) return;
-      settledResults.set(job.seq, Object.assign({}, result, { job: job }));
-      // Strict captureSeq order: commit only once every earlier captured segment has settled
-      while (settledResults.has(commitCursor)) {
-        const r = settledResults.get(commitCursor);
-        settledResults.delete(commitCursor);
-        commitCursor++;
-        if (r.type !== 'entry' || !r.entry) continue;
-        if (r.job.sessionId !== currentSession.id) continue;
-        currentSession.entries.push(r.entry);
-        if (!currentSession.title) currentSession.title = nowTitleStr();
-        saveCurrentSession();
-        renderEntries();
-        archiveCurrentSession();
-        if (mode === 'auto') interimText.textContent = r.entry.orig;
+    // v1.5 immediate sorted insertion: insert a finished auto entry at its captureSeq position.
+    // Manual entries (no captureSeq) stay exactly where they are / in timestamp order.
+    function insertAutoEntrySorted(entry) {
+      const entries = currentSession.entries;
+      const seq = entry.captureSeq;
+      let idx = entries.length;
+      for (let i = 0; i < entries.length; i++) {
+        const es = entries[i] && typeof entries[i].captureSeq === 'number' ? entries[i].captureSeq : null;
+        if (es !== null && es > seq) { idx = i; break; }
       }
+      entries.splice(idx, 0, entry);
+    }
+
+    // v1.5: the moment ANY chunk finishes, its entry is inserted and rendered right away.
+    // Never hide finished chunks behind a slower earlier chunk (head-of-line blocking removed).
+    function settleAutoJob(job, result) {
+      if (!job || job.epoch !== orderEpoch) return;
+      if (!result || result.type !== 'entry' || !result.entry) return;   // skip/error: nothing to insert
+      if (job.sessionId !== currentSession.id) return;
+      const entry = result.entry;
+      if (typeof entry.captureSeq !== 'number') entry.captureSeq = job.seq;
+      if ((currentSession.entries || []).indexOf(entry) < 0) insertAutoEntrySorted(entry);
+      if (!currentSession.title) currentSession.title = nowTitleStr();
+      saveCurrentSession();
+      renderEntries();
+      archiveCurrentSession();
+      if (mode === 'auto') interimText.textContent = entry.orig;
     }
 
     async function runAutoJob(job) {
@@ -2277,9 +2431,10 @@ Rules:
         const b64 = await blobToBase64(job.blob);
         if (!b64) { settleAutoJob(job, { type: 'skip' }); return; }
         const mime = String(job.blob.type || 'audio/webm').split(';')[0].trim() || 'audio/webm';
-        const prompt = buildAutoPrompt();   // Step 1: ASR-only prompt + glossary + last 2 orig lines
-        // Step 1 (Audio → Verbatim Transcript + Language) at temperature 0, selected high-accuracy model
-        const text = await callGeminiAudio(b64, mime, prompt, { temperature: 0 });
+        const oneShot = pipelineMode !== 'step2';   // v1.5 default fast1: orig + ko + en in ONE call
+        const prompt = oneShot ? buildAutoSingleShotPrompt() : buildAutoPrompt();
+        // temperature 0 + thinking off + JSON mode + 18s fail-fast timeout (callGeminiAudio defaults)
+        const text = await callGeminiAudio(b64, mime, prompt, { temperature: 0, maxOutputTokens: LIVE_CHUNK_MAX_OUTPUT_TOKENS, timeoutMs: LIVE_AUDIO_TIMEOUT_MS });
         let obj;
         try { obj = parseJsonLoose(text); } catch (_) { throw new Error('AI 응답을 해석하지 못했어요'); }
         autoLastError = '';
@@ -2289,22 +2444,35 @@ Rules:
         if (!orig) { settleAutoJob(job, { type: 'skip' }); return; }
         const code = normalizeCode(obj.langCode) || 'en';
         const label = CODE_LABELS[code] || String(obj.langLabel || '').trim() || code.toUpperCase();
+        let ko, en, needStep2 = false;
+        if (oneShot) {
+          const rawKo = obj.ko == null ? '' : String(obj.ko).trim();
+          const rawEn = obj.en == null ? '' : String(obj.en).trim();
+          ko = code === 'ko' ? orig : (rawKo || PENDING);
+          en = code === 'en' ? orig : (rawEn || PENDING);
+          // safety net: if the one-shot answer omitted a translation, let Step 2 fill only that gap
+          if ((code !== 'ko' && !rawKo) || (code !== 'en' && !rawEn)) needStep2 = true;
+        } else {
+          ko = code === 'ko' ? orig : PENDING;
+          en = code === 'en' ? orig : PENDING;
+          needStep2 = true;
+        }
         const entry = {
           time: job.time || nowTimeStr(),
           lang: CODE_TO_LOCALE[code] || code,
           langCode: code,
           langLabel: label,
           orig: orig,
-          ko: code === 'ko' ? orig : PENDING,   // Step 2 fills the translation in place
-          en: code === 'en' ? orig : PENDING,
+          ko: ko,
+          en: en,
           src: 'auto',
           captureSeq: job.seq,
           durationMs: job.durationMs || 0
         };
-        // Step 1 done → commit immediately (strict captureSeq order); the verbatim orig renders right away
-        // with a subtle "번역 중…" placeholder while Step 2 translates it in the background.
+        // Insert immediately in captureSeq order → rendered at once, never waiting for earlier chunks.
+        // In step2 mode the verbatim orig shows now with a subtle "번역 중…" placeholder until Step 2 lands.
         settleAutoJob(job, { type: 'entry', entry: entry });
-        enqueueStep2({ entry: entry, sessionId: job.sessionId, epoch: job.epoch });
+        if (needStep2) enqueueStep2({ entry: entry, sessionId: job.sessionId, epoch: job.epoch });
       } catch (err) {
         const msg = (err && err.message) ? err.message : String(err);
         autoLastError = msg;
@@ -2355,7 +2523,7 @@ Rules:
       }
       try {
         const ctx = recentTranslationContext(entry, 3);   // last 3 completed lines (orig + ko/en)
-        const raw = await callGeminiText(buildStep2Prompt(entry, ctx), { temperature: 0.15, models: TEXT_TRANSLATE_CHAIN, adopt: false });
+        const raw = await callGeminiText(buildStep2Prompt(entry, ctx), { temperature: 0.15, models: TEXT_TRANSLATE_CHAIN, adopt: false, responseJson: true, maxOutputTokens: LIVE_TEXT_MAX_OUTPUT_TOKENS, timeoutMs: LIVE_TEXT_TIMEOUT_MS });
         let obj = null;
         try { obj = parseJsonLoose(raw); } catch (_) {}
         if (!obj || (obj.ko == null && obj.en == null)) throw new Error('번역 응답을 해석하지 못했어요');
@@ -2376,7 +2544,7 @@ Rules:
 
     function applyStep2Update(item) {
       if (item.sessionId !== currentSession.id) return;
-      // Not committed yet (waiting behind an earlier captureSeq)? The commit will render the translation.
+      // v1.5: entries are inserted the moment they arrive, so the pending item is normally in place.
       if ((currentSession.entries || []).indexOf(item.entry) < 0) return;
       saveCurrentSession();
       renderEntries();
@@ -2724,7 +2892,7 @@ ${transcript}`
 [전사본]
 ${transcript}`;
       try {
-        const text = await callGeminiText(prompt);
+        const text = await callGeminiText(prompt, { responseJson: false, maxOutputTokens: SUMMARY_MAX_OUTPUT_TOKENS });
         currentSession.summary = text || (key === 'en' ? 'Summary is empty.' : '요약 결과가 비어 있습니다.');
         currentSession.summaryLang = key;
         saveCurrentSession();
@@ -2851,7 +3019,7 @@ ${transcript}`;
           setRetranslateState(true, `배치 ${bi + 1}/${batches.length} · 번역 중…`);
           const prevEntries = snapshot.slice(Math.max(0, batch.start - 3), batch.start).map(s => s.entry);
           try {
-            const raw = await callGeminiText(buildRetranslatePrompt(batch.items, prevEntries), { temperature: 0.15, models: TEXT_TRANSLATE_CHAIN, adopt: false });
+            const raw = await callGeminiText(buildRetranslatePrompt(batch.items, prevEntries), { temperature: 0.15, models: TEXT_TRANSLATE_CHAIN, adopt: false, responseJson: true, maxOutputTokens: RETRANSLATE_MAX_OUTPUT_TOKENS });
             let obj = null;
             try { obj = parseJsonLoose(raw); } catch (_) {
               const a = raw.indexOf('['), b = raw.lastIndexOf(']');
@@ -2989,6 +3157,8 @@ ${transcript}`;
     function openSettings() {
       document.getElementById('apiKeyInput').value = apiKey;
       document.getElementById('modelSelect').value = model;
+      const pmEl = document.getElementById('pipelineModeSelect');
+      if (pmEl) pmEl.value = pipelineMode;
       document.getElementById('autoTransSelect').value = autoTrans ? 'on' : 'off';
       document.getElementById('chunkModeSelect').value = chunkMode;
       const gEl = document.getElementById('glossaryInput');
@@ -3000,10 +3170,12 @@ ${transcript}`;
     settingsOverlay.addEventListener('click', (e) => { if (e.target === settingsOverlay) settingsOverlay.classList.remove('open'); });
     document.getElementById('saveSettingsBtn').addEventListener('click', () => {
       apiKey = document.getElementById('apiKeyInput').value.trim();
-      model = document.getElementById('modelSelect').value;
+      model = document.getElementById('modelSelect').value || model;
       autoTrans = document.getElementById('autoTransSelect').value === 'on';
       const cmSel = document.getElementById('chunkModeSelect').value;
-      chunkMode = Object.prototype.hasOwnProperty.call(CHUNK_MODES, cmSel) ? cmSel : 'balanced';
+      chunkMode = Object.prototype.hasOwnProperty.call(CHUNK_MODES, cmSel) ? cmSel : 'fast';
+      const pmSel = document.getElementById('pipelineModeSelect') ? document.getElementById('pipelineModeSelect').value : pipelineMode;
+      pipelineMode = PIPELINE_MODES.indexOf(pmSel) >= 0 ? pmSel : DEFAULT_PIPELINE_MODE;
       const gEl = document.getElementById('glossaryInput');
       glossary = gEl ? gEl.value.trim() : glossary;
       try {
@@ -3011,6 +3183,7 @@ ${transcript}`;
         localStorage.setItem(LS_MODEL, model);
         localStorage.setItem(LS_TRANS, autoTrans ? 'on' : 'off');
         localStorage.setItem(LS_CHUNK_MODE, chunkMode);
+        localStorage.setItem(LS_PIPELINE, pipelineMode);
         localStorage.setItem(LS_GLOSSARY, glossary);
       } catch (_) {}
       settingsOverlay.classList.remove('open');
